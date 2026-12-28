@@ -5,6 +5,8 @@ charset = utf-8
 end_of_line = lf
 insert_final_newline = true
 
+dotnet_diagnostic.IDE1006.severity = warning
+
 dotnet_naming_rule.members_pascal_case.severity = warning
 dotnet_naming_rule.members_pascal_case.symbols = members
 dotnet_naming_rule.members_pascal_case.style = pascal_case

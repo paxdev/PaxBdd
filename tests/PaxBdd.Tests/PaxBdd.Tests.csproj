@@ -7,4 +7,7 @@
     <PackageReference Include="Shouldly" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/PaxBdd/PaxBdd.csproj" />
+  </ItemGroup>
 </Project>

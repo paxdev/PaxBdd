@@ -11,5 +11,5 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 dotnet build $solution --configuration Release --no-restore
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-dotnet test $solution --configuration Release --no-build --no-restore
+dotnet test --solution $solution --configuration Release --no-build --no-restore
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
