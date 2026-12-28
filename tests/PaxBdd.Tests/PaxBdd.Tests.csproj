@@ -5,7 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Shouldly" />
-    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.v3.core" />
+    <PackageReference Include="xunit.analyzers" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/PaxBdd/PaxBdd.csproj" />
