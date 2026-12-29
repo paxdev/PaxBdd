@@ -1,11 +1,16 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <XunitTestVersion>4.0.4</XunitTestVersion>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
-    <PackageVersion Include="xunit.v3.core" Version="4.0.4" />
+    <PackageVersion Include="xunit.v3.core" Version="$(XunitTestVersion)" />
     <PackageVersion Include="xunit.analyzers" Version="2.4.0" />
-    <PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.4" />
+    <!-- Keep the library minimum low so it does not upgrade consumers' xUnit versions. -->
+    <PackageVersion Include="xunit.v3.extensibility.core" Version="3.2.2" />
+    <PackageVersion Include="xunit.v3.mtp-off" Version="$(XunitTestVersion)" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
 </Project>
