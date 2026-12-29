@@ -43,7 +43,7 @@ try {
     Push-Location $sample
     try {
         foreach ($xunitVersion in @('3.2.2', '4.0.4')) {
-            dotnet restore PaxBdd.Sample.csproj --configfile nuget.config --packages (Join-Path $temporaryDirectory 'cache') --no-http-cache -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" "-p:XunitVersion=$xunitVersion"
+            dotnet restore PaxBdd.Sample.csproj --configfile nuget.config --packages (Join-Path $temporaryDirectory 'cache') --no-http-cache -warnaserror:NU1608 -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" "-p:XunitVersion=$xunitVersion"
             if ($LASTEXITCODE -ne 0) { throw 'Sample restore failed.' }
             $assets = Get-Content 'obj/project.assets.json' -Raw | ConvertFrom-Json
             if (-not $assets.libraries."xunit.v3.core/$xunitVersion" -or -not $assets.libraries."xunit.v3.extensibility.core/$xunitVersion") { throw 'Sample changed xUnit version.' }
@@ -53,7 +53,7 @@ try {
         Remove-Item 'global.json'
         foreach ($xunitVersion in @('3.2.2', '4.0.4')) {
             Remove-Item 'TestResults/results.trx' -Force -ErrorAction SilentlyContinue
-            dotnet restore PaxBdd.Sample.csproj --configfile nuget.config --packages (Join-Path $temporaryDirectory 'cache') --no-http-cache -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" "-p:XunitVersion=$xunitVersion" -p:UseVSTest=true
+            dotnet restore PaxBdd.Sample.csproj --configfile nuget.config --packages (Join-Path $temporaryDirectory 'cache') --no-http-cache -warnaserror:NU1608 -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" "-p:XunitVersion=$xunitVersion" -p:UseVSTest=true
             if ($LASTEXITCODE -ne 0) { throw 'VSTest sample restore failed.' }
             $assets = Get-Content 'obj/project.assets.json' -Raw | ConvertFrom-Json
             if (-not $assets.libraries."xunit.v3.core/$xunitVersion" -or -not $assets.libraries."xunit.v3.extensibility.core/$xunitVersion") { throw 'VSTest sample changed xUnit version.' }
