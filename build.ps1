@@ -13,3 +13,36 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 dotnet test --solution $solution --configuration Release --no-build --no-restore
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+$packageDirectory = Join-Path $PSScriptRoot 'artifacts/packages'
+$package = Join-Path $packageDirectory 'PaxBdd.0.1.0-alpha.1.nupkg'
+Remove-Item $package -Force -ErrorAction SilentlyContinue
+dotnet pack (Join-Path $PSScriptRoot 'src/PaxBdd/PaxBdd.csproj') --configuration Release --no-build --no-restore --output $packageDirectory
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if (-not (Test-Path $package)) { throw "Package was not created: $package" }
+
+$temporaryDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString())
+$sample = Join-Path $temporaryDirectory 'sample'
+try {
+    New-Item $sample -ItemType Directory | Out-Null
+    Copy-Item (Join-Path $PSScriptRoot 'samples/PaxBdd.Sample/*') $sample -Recurse
+    $feed = Join-Path $sample 'packages'
+    New-Item $feed -ItemType Directory | Out-Null
+    Copy-Item $package $feed
+    Push-Location $sample
+    try {
+        dotnet restore PaxBdd.Sample.csproj --configfile nuget.config --packages (Join-Path $temporaryDirectory 'cache') --no-http-cache
+        if ($LASTEXITCODE -ne 0) { throw 'Sample restore failed.' }
+        dotnet run --project PaxBdd.Sample.csproj --configuration Release --no-restore -- -result-xml results.xml
+        if ($LASTEXITCODE -ne 0) { throw 'Sample tests failed.' }
+        [xml] $results = Get-Content 'results.xml'
+        $assembly = $results.assemblies.assembly
+        if (([int] $assembly.total - [int] $assembly.skipped - [int] $assembly.'not-run') -lt 1) { throw 'Sample ran no tests.' }
+    }
+    finally {
+        Pop-Location
+    }
+}
+finally {
+    Remove-Item $temporaryDirectory -Recurse -Force -ErrorAction SilentlyContinue
+}
