@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Xunit;
 
 namespace PaxBdd;
@@ -11,6 +12,11 @@ public abstract class Specification : IAsyncLifetime
         var when = FindStep(typeof(WhenAttribute));
 
         if (given is not null)
+            ValidateStep(given);
+        if (when is not null)
+            ValidateStep(when);
+
+        if (given is not null)
             await RunStepAsync(given);
         if (when is not null)
             await RunStepAsync(when);
@@ -18,7 +24,7 @@ public abstract class Specification : IAsyncLifetime
 
     private MethodInfo? FindStep(Type attributeType)
     {
-        var methods = GetType().GetMethods()
+        var methods = GetType().GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
             .Where(method => Attribute.IsDefined(method, attributeType))
             .ToArray();
 
@@ -27,6 +33,24 @@ public abstract class Specification : IAsyncLifetime
                 $"Multiple [{attributeType.Name.Replace("Attribute", "")}] steps: {string.Join(", ", methods.Select(method => method.Name))}.");
 
         return methods.SingleOrDefault();
+    }
+
+    private static void ValidateStep(MethodInfo method)
+    {
+        if (!method.IsPublic)
+            throw new InvalidOperationException(
+                $"Step {method.Name} must be public and return void, Task or ValueTask.");
+
+        if (method.ReturnType == typeof(void) &&
+            method.IsDefined(typeof(AsyncStateMachineAttribute), inherit: false))
+            throw new InvalidOperationException(
+                $"Step {method.Name} is async void; async void is not allowed. Steps must be public and return void, Task or ValueTask.");
+
+        if (method.ReturnType != typeof(void) &&
+            method.ReturnType != typeof(Task) &&
+            method.ReturnType != typeof(ValueTask))
+            throw new InvalidOperationException(
+                $"Step {method.Name} has return type {method.ReturnType}; it must be public and return void, Task or ValueTask.");
     }
 
     private ValueTask RunStepAsync(MethodInfo method)
