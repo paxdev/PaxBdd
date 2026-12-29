@@ -6,6 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+  <ItemGroup Condition="'$(UseLocalPaxBddPackage)' == 'true'">
+    <PackageVersion Include="PaxBdd" Version="$(PaxBddPackageVersion)" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="PaxBdd" Condition="'$(UseLocalPaxBddPackage)' == 'true'" />
     <PackageReference Include="Shouldly" />

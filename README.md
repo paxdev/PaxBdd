@@ -7,7 +7,7 @@ Write BDD-style specifications as ordinary xUnit v3 tests.
 In a .NET 10 xUnit v3 test project, install PaxBdd and Shouldly:
 
 ```sh
-dotnet add package PaxBdd --version 0.1.0-alpha.1
+dotnet add package PaxBdd --prerelease
 dotnet add package Shouldly --version 4.3.0
 ```
 

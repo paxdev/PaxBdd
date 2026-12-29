@@ -3,7 +3,6 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="PaxBdd" Version="0.1.0-alpha.1" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
     <PackageVersion Include="xunit.v3.core" Version="4.0.4" />
     <PackageVersion Include="xunit.analyzers" Version="2.4.0" />
