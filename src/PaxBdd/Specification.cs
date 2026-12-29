@@ -31,7 +31,7 @@ public abstract class Specification : IAsyncLifetime
 
     private ValueTask RunStepAsync(MethodInfo method)
     {
-        return method.Invoke(this, null) switch
+        return method.Invoke(this, BindingFlags.DoNotWrapExceptions, null, null, null) switch
         {
             Task task => new ValueTask(task),
             ValueTask valueTask => valueTask,
