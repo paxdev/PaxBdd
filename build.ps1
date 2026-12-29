@@ -16,7 +16,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $packageDirectory = Join-Path $PSScriptRoot 'artifacts/packages'
 $package = Join-Path $packageDirectory 'PaxBdd.0.1.0-alpha.1.nupkg'
-Remove-Item $package -Force -ErrorAction SilentlyContinue
+if (Test-Path $package) { Remove-Item $package -Force }
 dotnet pack (Join-Path $PSScriptRoot 'src/PaxBdd/PaxBdd.csproj') --configuration Release --no-build --no-restore --output $packageDirectory
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 if (-not (Test-Path $package)) { throw "Package was not created: $package" }
@@ -25,7 +25,9 @@ $temporaryDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]
 $sample = Join-Path $temporaryDirectory 'sample'
 try {
     New-Item $sample -ItemType Directory | Out-Null
-    Copy-Item (Join-Path $PSScriptRoot 'samples/PaxBdd.Sample/*') $sample -Recurse
+    Copy-Item (Join-Path $PSScriptRoot 'samples/PaxBdd.Sample/*.cs') $sample
+    Copy-Item (Join-Path $PSScriptRoot 'samples/PaxBdd.Sample/*.csproj') $sample
+    Copy-Item (Join-Path $PSScriptRoot 'samples/PaxBdd.Sample/nuget.config') $sample
     $feed = Join-Path $sample 'packages'
     New-Item $feed -ItemType Directory | Out-Null
     Copy-Item $package $feed

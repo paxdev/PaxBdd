@@ -1,2 +1,35 @@
 # PaxBdd
-A BDD-Style testing framework built on top of xUnit
+
+Write BDD-style specifications as ordinary xUnit v3 tests.
+
+## Install
+
+In a .NET 10 xUnit v3 test project, install PaxBdd and Shouldly:
+
+```sh
+dotnet add package PaxBdd --version 0.1.0-alpha.1
+dotnet add package Shouldly --version 4.3.0
+```
+
+For example:
+
+```csharp
+using PaxBdd;
+using Shouldly;
+
+public class IncrementingANumber : Specification
+{
+    private int number;
+
+    [Given]
+    public void AStartingNumber() => number = 1;
+
+    [When]
+    public void TheNumberIsIncremented() => number++;
+
+    [Then]
+    public void TheResultIsTwo() => number.ShouldBe(2);
+}
+```
+
+Each `[Then]` runs as a separate xUnit test, after its `[Given]` and `[When]`.
