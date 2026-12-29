@@ -1,6 +1,4 @@
 namespace PaxBdd;
 
 [AttributeUsage(AttributeTargets.Method)]
-public sealed class GivenAttribute : Attribute
-{
-}
+public sealed class GivenAttribute : Attribute;

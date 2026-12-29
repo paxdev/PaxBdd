@@ -34,6 +34,8 @@ public class RunningAnAsyncVoidGiven : Specification
         public string Steps { get; private set; } = "";
 
         [Given]
+        // Deliberately invalid to verify async void steps are rejected.
+        // ReSharper disable once AsyncVoidMethod
         public async void AContext()
         {
             Steps += "given,";

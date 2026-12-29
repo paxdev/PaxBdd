@@ -10,6 +10,27 @@ public abstract class Specification : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
+        try
+        {
+            await RunStepsAsync();
+        }
+        catch
+        {
+            try
+            {
+                await DisposeAsync();
+            }
+            catch (Exception cleanupException)
+            {
+                TestContext.Current.AddWarning(cleanupException.ToString());
+            }
+
+            throw;
+        }
+    }
+
+    private async ValueTask RunStepsAsync()
+    {
         var steps = new[]
         {
             FindStep(typeof(GivenAttribute)),
@@ -64,8 +85,11 @@ public abstract class Specification : IAsyncLifetime
         };
     }
 
-    public ValueTask DisposeAsync()
+    public virtual ValueTask DisposeAsync()
     {
+        if (this is IDisposable disposable)
+            disposable.Dispose();
+
         GC.SuppressFinalize(this);
         return ValueTask.CompletedTask;
     }

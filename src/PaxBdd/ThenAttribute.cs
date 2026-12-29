@@ -3,10 +3,5 @@ using Xunit;
 
 namespace PaxBdd;
 
-public sealed class ThenAttribute : FactAttribute
-{
-    public ThenAttribute([CallerFilePath] string sourceFilePath = "", [CallerLineNumber] int sourceLineNumber = 0)
-        : base(sourceFilePath, sourceLineNumber)
-    {
-    }
-}
+public sealed class ThenAttribute([CallerFilePath] string sourceFilePath = "", [CallerLineNumber] int sourceLineNumber = 0)
+    : FactAttribute(sourceFilePath, sourceLineNumber);
