@@ -1,7 +1,8 @@
 name: Release
 
-# Started by hand, from main only. Builds and tests the package once, then
-# waits for approval. It does not publish anything yet.
+# Started by hand, from main only. Builds and tests the package once, waits for
+# approval, then stages that package on nuget.org. Staged packages are private.
+# This workflow cannot publish: someone promotes the package on nuget.org.
 on:
   workflow_dispatch:
 
@@ -62,13 +63,14 @@ jobs:
 
   # No checkout here, so no code from the repo runs after approval.
   release:
-    name: Release the approved package
+    name: Stage the approved package
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: release
     permissions:
-      actions: read
+      actions: read # read the approval
+      id-token: write # sign in to nuget.org without a stored key
     steps:
       # The environment should make this job wait. If it is missing or not
       # protected, the job starts straight away, so check for a real approval.
@@ -98,5 +100,21 @@ jobs:
         run: |
           $actual = (Get-FileHash "package/$env:FILE" -Algorithm SHA256).Hash
           if ($actual -ne $env:SHA256) { throw "This is not the package that was tested: $env:FILE" }
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.101 # staging needs the .NET 11 SDK
+      - name: Sign in to nuget.org
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Stage on nuget.org
+        shell: pwsh
+        env:
+          FILE: ${{ needs.build.outputs.file }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          dotnet package stage push "package/$env:FILE" --source https://api.nuget.org/v3/index.json
+          if ($LASTEXITCODE -ne 0) { throw "Staging failed: $env:FILE" }
 
-          "$env:FILE is the package that was tested. Nothing has been published." >> $env:GITHUB_STEP_SUMMARY
+          "$env:FILE is staged on nuget.org. It is not public until someone promotes it there." >> $env:GITHUB_STEP_SUMMARY
