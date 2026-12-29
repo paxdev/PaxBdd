@@ -37,7 +37,7 @@ public class PlacingAnOrder : Specification
 | R7 | A `[Given]` or `[When]` must be public and declared as `void`, `Task` or `ValueTask`; otherwise it is a clear error. This includes `Task<T>` and `ValueTask<T>`, because the result would be lost. An `async void` step is also a clear error, because its failure could be missed. |
 | R8 | At most one `[Given]` and one `[When]` per class. Either can be left out. More than one is a clear error that names the duplicates, because order would be ambiguous, and no step runs. |
 | R9 | PascalCase names, no underscores needed. Test names display as words, for example "The order is accepted". |
-| R10 | A specification can clean up synchronously with `IDisposable` or asynchronously by overriding `DisposeAsync`. Cleanup runs once after `[Then]`, is awaited, and still runs if `[Given]` or `[When]` fails. If both a step and cleanup fail, the step's exception is reported. |
+| R10 | A specification can clean up synchronously with `IDisposable` or asynchronously by overriding `DisposeAsync`. Cleanup runs once after `[Then]`, is awaited, and still runs if `[Given]` or `[When]` fails. If both a step and cleanup fail, the step's exception is reported and an xUnit warning includes the cleanup exception. |
 
 ## Conventions
 
