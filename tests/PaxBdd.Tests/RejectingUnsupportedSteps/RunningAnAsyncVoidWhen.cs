@@ -37,6 +37,8 @@ public class RunningAnAsyncVoidWhen : Specification
         public void AContext() => Steps += "given,";
 
         [When]
+        // Deliberately invalid to verify async void steps are rejected.
+        // ReSharper disable once AsyncVoidMethod
         public async void AnAction()
         {
             Steps += "when,";

@@ -12,17 +12,7 @@ public abstract class Specification : IAsyncLifetime
     {
         try
         {
-            var steps = new[]
-            {
-                FindStep(typeof(GivenAttribute)),
-                FindStep(typeof(WhenAttribute))
-            }.OfType<MethodInfo>().ToArray();
-
-            foreach (var step in steps)
-                ValidateStep(step);
-
-            foreach (var step in steps)
-                await RunStepAsync(step);
+            await RunStepsAsync();
         }
         catch
         {
@@ -32,10 +22,26 @@ public abstract class Specification : IAsyncLifetime
             }
             catch
             {
+                // Preserve the original initialization error if cleanup also fails.
             }
 
             throw;
         }
+    }
+
+    private async ValueTask RunStepsAsync()
+    {
+        var steps = new[]
+        {
+            FindStep(typeof(GivenAttribute)),
+            FindStep(typeof(WhenAttribute))
+        }.OfType<MethodInfo>().ToArray();
+
+        foreach (var step in steps)
+            ValidateStep(step);
+
+        foreach (var step in steps)
+            await RunStepAsync(step);
     }
 
     private MethodInfo? FindStep(Type attributeType)

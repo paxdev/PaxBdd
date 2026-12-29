@@ -36,7 +36,6 @@ public class RunningWithSynchronousCleanup : Specification
         {
             DisposeCount++;
             ObservedWhenDisposed = observed;
-            GC.SuppressFinalize(this);
         }
     }
 }

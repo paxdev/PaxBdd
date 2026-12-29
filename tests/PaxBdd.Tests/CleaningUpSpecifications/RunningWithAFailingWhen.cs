@@ -35,7 +35,6 @@ public class RunningWithAFailingWhen : Specification
         public void Dispose()
         {
             DisposeCount++;
-            GC.SuppressFinalize(this);
         }
     }
 }
