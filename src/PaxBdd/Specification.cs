@@ -1,3 +1,4 @@
+using System.Reflection;
 using Xunit;
 
 namespace PaxBdd;
@@ -6,13 +7,30 @@ public abstract class Specification : IAsyncLifetime
 {
     public async ValueTask InitializeAsync()
     {
-        await RunStepAsync(typeof(GivenAttribute));
-        await RunStepAsync(typeof(WhenAttribute));
+        var given = FindStep(typeof(GivenAttribute));
+        var when = FindStep(typeof(WhenAttribute));
+
+        if (given is not null)
+            await RunStepAsync(given);
+        if (when is not null)
+            await RunStepAsync(when);
     }
 
-    private ValueTask RunStepAsync(Type attributeType)
+    private MethodInfo? FindStep(Type attributeType)
     {
-        var method = GetType().GetMethods().First(method => Attribute.IsDefined(method, attributeType));
+        var methods = GetType().GetMethods()
+            .Where(method => Attribute.IsDefined(method, attributeType))
+            .ToArray();
+
+        if (methods.Length > 1)
+            throw new InvalidOperationException(
+                $"Multiple [{attributeType.Name.Replace("Attribute", "")}] steps: {string.Join(", ", methods.Select(method => method.Name))}.");
+
+        return methods.SingleOrDefault();
+    }
+
+    private ValueTask RunStepAsync(MethodInfo method)
+    {
         return method.Invoke(this, null) switch
         {
             Task task => new ValueTask(task),
