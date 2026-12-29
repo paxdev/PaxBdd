@@ -48,7 +48,7 @@ try {
         if (-not $assets.libraries.'xunit.v3.core/3.2.2' -or -not $assets.libraries.'xunit.v3.extensibility.core/3.2.2') { throw 'Sample changed xUnit version.' }
         dotnet test --project PaxBdd.Sample.csproj --configuration Release --no-restore -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" -p:XunitVersion=3.2.2 -- --report-xunit --report-xunit-filename results.xml
         if ($LASTEXITCODE -ne 0) { throw 'Sample tests failed.' }
-        [xml] $results = Get-Content 'TestResults/results.xml'
+        [xml] $results = Get-Content 'bin/Release/net10.0/TestResults/results.xml'
         $assembly = $results.assemblies.assembly
         if (([int] $assembly.total - [int] $assembly.skipped - [int] $assembly.'not-run') -lt 1) { throw 'Sample ran no tests.' }
     }
