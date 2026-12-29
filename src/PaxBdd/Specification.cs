@@ -6,20 +6,21 @@ namespace PaxBdd;
 
 public abstract class Specification : IAsyncLifetime
 {
+    private const string supportedStepSignature = "public and return void, Task or ValueTask";
+
     public async ValueTask InitializeAsync()
     {
-        var given = FindStep(typeof(GivenAttribute));
-        var when = FindStep(typeof(WhenAttribute));
+        var steps = new[]
+        {
+            FindStep(typeof(GivenAttribute)),
+            FindStep(typeof(WhenAttribute))
+        }.OfType<MethodInfo>().ToArray();
 
-        if (given is not null)
-            ValidateStep(given);
-        if (when is not null)
-            ValidateStep(when);
+        foreach (var step in steps)
+            ValidateStep(step);
 
-        if (given is not null)
-            await RunStepAsync(given);
-        if (when is not null)
-            await RunStepAsync(when);
+        foreach (var step in steps)
+            await RunStepAsync(step);
     }
 
     private MethodInfo? FindStep(Type attributeType)
@@ -39,18 +40,18 @@ public abstract class Specification : IAsyncLifetime
     {
         if (!method.IsPublic)
             throw new InvalidOperationException(
-                $"Step {method.Name} must be public and return void, Task or ValueTask.");
+                $"Step {method.Name} must be {supportedStepSignature}.");
 
         if (method.ReturnType == typeof(void) &&
             method.IsDefined(typeof(AsyncStateMachineAttribute), inherit: false))
             throw new InvalidOperationException(
-                $"Step {method.Name} is async void; async void is not allowed. Steps must be public and return void, Task or ValueTask.");
+                $"Step {method.Name} is async void; async void is not allowed. Steps must be {supportedStepSignature}.");
 
         if (method.ReturnType != typeof(void) &&
             method.ReturnType != typeof(Task) &&
             method.ReturnType != typeof(ValueTask))
             throw new InvalidOperationException(
-                $"Step {method.Name} has return type {method.ReturnType}; it must be public and return void, Task or ValueTask.");
+                $"Step {method.Name} has return type {method.ReturnType}; steps must be {supportedStepSignature}.");
     }
 
     private ValueTask RunStepAsync(MethodInfo method)
@@ -59,9 +60,7 @@ public abstract class Specification : IAsyncLifetime
         {
             Task task => new ValueTask(task),
             ValueTask valueTask => valueTask,
-            null => ValueTask.CompletedTask,
-            _ => throw new InvalidOperationException(
-                $"Step {method.Name} has return type {method.ReturnType}; supported types are void, Task or ValueTask.")
+            _ => ValueTask.CompletedTask
         };
     }
 
