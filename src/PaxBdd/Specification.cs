@@ -10,18 +10,15 @@ public abstract class Specification : IAsyncLifetime
         await RunStepAsync(typeof(WhenAttribute));
     }
 
-    private async ValueTask RunStepAsync(Type attributeType)
+    private ValueTask RunStepAsync(Type attributeType)
     {
         var method = GetType().GetMethods().First(method => Attribute.IsDefined(method, attributeType));
-        var result = method.Invoke(this, null);
-        if (result is Task task)
+        return method.Invoke(this, null) switch
         {
-            await task;
-        }
-        else if (result is ValueTask valueTask)
-        {
-            await valueTask;
-        }
+            Task task => new ValueTask(task),
+            ValueTask valueTask => valueTask,
+            _ => ValueTask.CompletedTask
+        };
     }
 
     public ValueTask DisposeAsync()
