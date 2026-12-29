@@ -38,14 +38,17 @@ try {
     Copy-Item (Join-Path $PSScriptRoot 'samples/PaxBdd.Sample/*.csproj') $sample
     Copy-Item (Join-Path $PSScriptRoot 'samples/PaxBdd.Sample/nuget.config') $sample
     Copy-Item (Join-Path $PSScriptRoot 'Directory.Packages.props') $sample
+    Copy-Item (Join-Path $PSScriptRoot 'global.json') $sample
     Copy-Item $package.FullName $sample
     Push-Location $sample
     try {
-        dotnet restore PaxBdd.Sample.csproj --configfile nuget.config --packages (Join-Path $temporaryDirectory 'cache') --no-http-cache -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion"
+        dotnet restore PaxBdd.Sample.csproj --configfile nuget.config --packages (Join-Path $temporaryDirectory 'cache') --no-http-cache -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" -p:XunitVersion=3.2.2
         if ($LASTEXITCODE -ne 0) { throw 'Sample restore failed.' }
-        dotnet run --project PaxBdd.Sample.csproj --configuration Release --no-restore -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" -- -result-xml results.xml
+        $assets = Get-Content 'obj/project.assets.json' -Raw | ConvertFrom-Json
+        if (-not $assets.libraries.'xunit.v3.core/3.2.2' -or -not $assets.libraries.'xunit.v3.extensibility.core/3.2.2') { throw 'Sample changed xUnit version.' }
+        dotnet test --project PaxBdd.Sample.csproj --configuration Release --no-restore -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" -p:XunitVersion=3.2.2 -- --report-xunit --report-xunit-filename results.xml
         if ($LASTEXITCODE -ne 0) { throw 'Sample tests failed.' }
-        [xml] $results = Get-Content 'results.xml'
+        [xml] $results = Get-Content 'TestResults/results.xml'
         $assembly = $results.assemblies.assembly
         if (([int] $assembly.total - [int] $assembly.skipped - [int] $assembly.'not-run') -lt 1) { throw 'Sample ran no tests.' }
     }
