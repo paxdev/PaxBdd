@@ -17,7 +17,9 @@ public abstract class Specification : IAsyncLifetime
         {
             Task task => new ValueTask(task),
             ValueTask valueTask => valueTask,
-            _ => ValueTask.CompletedTask
+            null => ValueTask.CompletedTask,
+            _ => throw new InvalidOperationException(
+                $"Step {method.Name} has return type {method.ReturnType}; supported types are void, Task or ValueTask.")
         };
     }
 
