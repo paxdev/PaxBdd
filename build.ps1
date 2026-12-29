@@ -52,7 +52,11 @@ try {
         $assembly = $results.assemblies.assembly
         if (([int] $assembly.total - [int] $assembly.skipped - [int] $assembly.'not-run') -lt 1) { throw 'Sample ran no tests.' }
         Remove-Item 'global.json'
-        dotnet test PaxBdd.Sample.csproj --configuration Release --no-restore -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" -p:XunitVersion=3.2.2 --logger "trx;LogFileName=results.trx" --results-directory TestResults
+        dotnet restore PaxBdd.Sample.csproj --configfile nuget.config --packages (Join-Path $temporaryDirectory 'cache') --no-http-cache -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" -p:XunitVersion=3.2.2 -p:UseVSTest=true
+        if ($LASTEXITCODE -ne 0) { throw 'VSTest sample restore failed.' }
+        $assets = Get-Content 'obj/project.assets.json' -Raw | ConvertFrom-Json
+        if (-not $assets.libraries.'xunit.v3.core/3.2.2' -or -not $assets.libraries.'xunit.v3.extensibility.core/3.2.2') { throw 'VSTest sample changed xUnit version.' }
+        dotnet test PaxBdd.Sample.csproj --configuration Release --no-restore -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" -p:XunitVersion=3.2.2 -p:UseVSTest=true --logger "trx;LogFileName=results.trx" --results-directory TestResults
         if ($LASTEXITCODE -ne 0) { throw 'VSTest sample tests failed.' }
         [xml] $results = Get-Content 'TestResults/results.trx'
         if ([int] $results.TestRun.ResultSummary.Counters.passed -lt 1) { throw 'VSTest sample ran no tests.' }

@@ -15,4 +15,8 @@
     <PackageReference Include="Shouldly" />
     <PackageReference Include="xunit.v3.core" />
   </ItemGroup>
+  <ItemGroup Condition="'$(UseVSTest)' == 'true'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
 </Project>
