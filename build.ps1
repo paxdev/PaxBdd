@@ -43,16 +43,12 @@ try {
     Push-Location $sample
     try {
         foreach ($xunitVersion in @('3.2.2', '4.0.4')) {
-            Remove-Item 'bin/Release/net10.0/TestResults/results.xml' -Force -ErrorAction SilentlyContinue
             dotnet restore PaxBdd.Sample.csproj --configfile nuget.config --packages (Join-Path $temporaryDirectory 'cache') --no-http-cache -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" "-p:XunitVersion=$xunitVersion"
             if ($LASTEXITCODE -ne 0) { throw 'Sample restore failed.' }
             $assets = Get-Content 'obj/project.assets.json' -Raw | ConvertFrom-Json
             if (-not $assets.libraries."xunit.v3.core/$xunitVersion" -or -not $assets.libraries."xunit.v3.extensibility.core/$xunitVersion") { throw 'Sample changed xUnit version.' }
-            dotnet test --project PaxBdd.Sample.csproj --configuration Release --no-restore -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" "-p:XunitVersion=$xunitVersion" -- --report-xunit --report-xunit-filename results.xml
+            dotnet test --project PaxBdd.Sample.csproj --configuration Release --no-restore -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" "-p:XunitVersion=$xunitVersion" -- --minimum-expected-tests 1
             if ($LASTEXITCODE -ne 0) { throw 'Sample tests failed.' }
-            [xml] $results = Get-Content 'bin/Release/net10.0/TestResults/results.xml'
-            $assembly = $results.assemblies.assembly
-            if (([int] $assembly.total - [int] $assembly.skipped - [int] $assembly.'not-run') -lt 1) { throw 'Sample ran no tests.' }
         }
         Remove-Item 'global.json'
         dotnet restore PaxBdd.Sample.csproj --configfile nuget.config --packages (Join-Path $temporaryDirectory 'cache') --no-http-cache -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" -p:XunitVersion=3.2.2 -p:UseVSTest=true
