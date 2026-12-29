@@ -25,7 +25,7 @@ public abstract class Specification : IAsyncLifetime
 
     private MethodInfo? FindStep(Type attributeType)
     {
-        var methods = GetType().GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+        var methods = GetType().GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
             .Where(method => Attribute.IsDefined(method, attributeType))
             .ToArray();
 
