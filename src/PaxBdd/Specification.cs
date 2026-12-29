@@ -10,17 +10,32 @@ public abstract class Specification : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        var steps = new[]
+        try
         {
-            FindStep(typeof(GivenAttribute)),
-            FindStep(typeof(WhenAttribute))
-        }.OfType<MethodInfo>().ToArray();
+            var steps = new[]
+            {
+                FindStep(typeof(GivenAttribute)),
+                FindStep(typeof(WhenAttribute))
+            }.OfType<MethodInfo>().ToArray();
 
-        foreach (var step in steps)
-            ValidateStep(step);
+            foreach (var step in steps)
+                ValidateStep(step);
 
-        foreach (var step in steps)
-            await RunStepAsync(step);
+            foreach (var step in steps)
+                await RunStepAsync(step);
+        }
+        catch
+        {
+            try
+            {
+                await DisposeAsync();
+            }
+            catch
+            {
+            }
+
+            throw;
+        }
     }
 
     private MethodInfo? FindStep(Type attributeType)
@@ -66,6 +81,9 @@ public abstract class Specification : IAsyncLifetime
 
     public virtual ValueTask DisposeAsync()
     {
+        if (this is IDisposable disposable)
+            disposable.Dispose();
+
         GC.SuppressFinalize(this);
         return ValueTask.CompletedTask;
     }
