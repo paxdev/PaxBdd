@@ -57,7 +57,9 @@ try {
             if ($LASTEXITCODE -ne 0) { throw 'VSTest sample restore failed.' }
             $assets = Get-Content 'obj/project.assets.json' -Raw | ConvertFrom-Json
             if (-not $assets.libraries."xunit.v3.core/$xunitVersion" -or -not $assets.libraries."xunit.v3.extensibility.core/$xunitVersion") { throw 'VSTest sample changed xUnit version.' }
-            dotnet test PaxBdd.Sample.csproj --configuration Release --no-restore -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" "-p:XunitVersion=$xunitVersion" -p:UseVSTest=true --logger "trx;LogFileName=results.trx" --results-directory TestResults
+            dotnet build PaxBdd.Sample.csproj --configuration Release --no-restore -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" "-p:XunitVersion=$xunitVersion" -p:UseVSTest=true
+            if ($LASTEXITCODE -ne 0) { throw 'VSTest sample build failed.' }
+            dotnet vstest bin/Release/net10.0/PaxBdd.Sample.dll --logger:"trx;LogFileName=results.trx" --ResultsDirectory:TestResults
             if ($LASTEXITCODE -ne 0) { throw 'VSTest sample tests failed.' }
             [xml] $results = Get-Content 'TestResults/results.trx'
             if ([int] $results.TestRun.ResultSummary.Counters.passed -lt 1) { throw 'VSTest sample ran no tests.' }
