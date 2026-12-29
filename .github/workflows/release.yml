@@ -46,7 +46,7 @@ jobs:
           "sha256=$sha256" >> $env:GITHUB_OUTPUT
 
           @"
-          ## Waiting for approval
+          ## Package built and tested
 
           | | |
           |---|---|
@@ -67,7 +67,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: release
+    permissions:
+      actions: read
     steps:
+      # The environment should make this job wait. If it is missing or not
+      # protected, the job starts straight away, so check for a real approval.
+      - name: Check that someone approved this run
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $json = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/approvals"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the approvals for this run.' }
+
+          $approval = $json | ConvertFrom-Json |
+            Where-Object { $_.state -eq 'approved' -and $_.environments.name -contains 'release' } |
+            Select-Object -First 1
+          if (-not $approval) { throw 'Nobody approved this run. Check the protection rules on the release environment.' }
+
+          "Approved by $($approval.user.login)." >> $env:GITHUB_STEP_SUMMARY
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: package
@@ -81,4 +99,4 @@ jobs:
           $actual = (Get-FileHash "package/$env:FILE" -Algorithm SHA256).Hash
           if ($actual -ne $env:SHA256) { throw "This is not the package that was tested: $env:FILE" }
 
-          "Approved: $env:FILE. Nothing has been published." >> $env:GITHUB_STEP_SUMMARY
+          "$env:FILE is the package that was tested. Nothing has been published." >> $env:GITHUB_STEP_SUMMARY
