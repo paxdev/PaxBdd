@@ -20,9 +20,9 @@ public abstract class Specification : IAsyncLifetime
             {
                 await DisposeAsync();
             }
-            catch
+            catch (Exception cleanupException)
             {
-                // Preserve the original initialization error if cleanup also fails.
+                TestContext.Current.AddWarning(cleanupException.ToString());
             }
 
             throw;
