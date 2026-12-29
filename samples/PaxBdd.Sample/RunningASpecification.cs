@@ -8,7 +8,7 @@ public class RunningASpecification : Specification
     private int number;
 
     [Given]
-    public void AStartingNumber() => number = 1;
+    public void TheNumberOne() => number = 1;
 
     [When]
     public void TheNumberIsIncremented() => number++;
