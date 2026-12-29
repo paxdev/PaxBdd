@@ -5,9 +5,15 @@ PaxBdd is a small BDD-style library on top of xUnit v3. `docs/requirements.md` s
 ## How we work
 
 - One issue, one behaviour, one small pull request. No unrelated changes.
-- Test first, in two rounds:
-  1. **Red.** Write only the failing tests, plus any empty types they need to compile. Cover every example in the issue. Show that each fails for the expected reason, then stop and wait for review.
-  2. **Green, then refactor.** When asked, write the smallest code that passes, then tidy up with the tests still passing.
+- Work test first, one test at a time:
+  1. **List.** In the pull request, list the tests you expect to need, one line each, simplest case first.
+  2. **Red.** Write only the next test, plus any empty types it needs to compile. Run it and see it fail for the expected reason. Commit.
+  3. **Green.** Write just enough code to pass that test, even if it looks too simple. Do not write code for tests still on the list. Run all the tests. Commit.
+  4. **Refactor.** Tidy the code and tests if they need it, with every test still passing. Commit separately.
+  5. Repeat from step 2 until the list is done, then ask for review.
+- Start each commit message with `Red:`, `Green:` or `Refactor:`. A `Red:` message says how the test failed. Push the commits as they are; do not squash or reorder them.
+- If a new test passes straight away, say so and why. Keep it only if it protects something the other tests do not.
+- Keep the list up to date as you learn. If a requirement is unclear or looks wrong, stop and ask.
 - A refactoring issue has no red step. Change no behaviour, and keep the same tests passing before and after.
 - Never change, skip or delete a test to make it pass. If a test looks wrong, say so and stop.
 
