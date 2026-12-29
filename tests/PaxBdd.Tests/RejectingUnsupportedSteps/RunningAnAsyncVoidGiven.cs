@@ -23,6 +23,10 @@ public class RunningAnAsyncVoidGiven : Specification
     }
 
     [Then]
+    public async Task TheErrorSaysAsyncVoidIsNotAllowed() =>
+        (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain("async void is not allowed");
+
+    [Then]
     public void NoStepsRun() => specification.Steps.ShouldBeEmpty();
 
     private sealed class InvalidGiven : Specification
