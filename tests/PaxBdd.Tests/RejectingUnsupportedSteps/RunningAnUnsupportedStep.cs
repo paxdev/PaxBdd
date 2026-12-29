@@ -1,6 +1,6 @@
 using Shouldly;
 
-namespace PaxBdd.Tests;
+namespace PaxBdd.Tests.RejectingUnsupportedSteps;
 
 public class RunningAnUnsupportedStep : Specification
 {
