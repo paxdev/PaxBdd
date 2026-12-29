@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(UseLocalPaxBddPackage)' == 'true'">
     <PackageVersion Include="PaxBdd" Version="$(PaxBddPackageVersion)" />
-    <PackageVersion Update="xunit.v3.core" Version="$(XunitVersion)" />
+    <PackageVersion Update="xunit.v3.core" Version="$(XunitVersion)" Condition="'$(XunitVersion)' != ''" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="PaxBdd" Condition="'$(UseLocalPaxBddPackage)' == 'true'" />
