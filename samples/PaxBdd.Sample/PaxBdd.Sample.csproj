@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UseLocalPaxBddPackage)' == 'true'">
+    <PackageVersion Include="PaxBdd" Version="$(PaxBddPackageVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="PaxBdd" Condition="'$(UseLocalPaxBddPackage)' == 'true'" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="xunit.v3.core" />
+  </ItemGroup>
+</Project>
