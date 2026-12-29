@@ -51,6 +51,11 @@ try {
         [xml] $results = Get-Content 'bin/Release/net10.0/TestResults/results.xml'
         $assembly = $results.assemblies.assembly
         if (([int] $assembly.total - [int] $assembly.skipped - [int] $assembly.'not-run') -lt 1) { throw 'Sample ran no tests.' }
+        Remove-Item 'global.json'
+        dotnet test PaxBdd.Sample.csproj --configuration Release --no-restore -p:UseLocalPaxBddPackage=true "-p:PaxBddPackageVersion=$packageVersion" -p:XunitVersion=3.2.2 --logger "trx;LogFileName=results.trx" --results-directory TestResults
+        if ($LASTEXITCODE -ne 0) { throw 'VSTest sample tests failed.' }
+        [xml] $results = Get-Content 'TestResults/results.trx'
+        if ([int] $results.TestRun.ResultSummary.Counters.passed -lt 1) { throw 'VSTest sample ran no tests.' }
     }
     finally {
         Pop-Location
