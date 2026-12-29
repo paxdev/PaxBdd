@@ -15,7 +15,7 @@ public class RunningWithAsyncCleanup : Specification
     {
         await specification.InitializeAsync();
         specification.Observe();
-        var cleanup = ((IAsyncDisposable)specification).DisposeAsync().AsTask();
+        var cleanup = specification.DisposeAsync().AsTask();
         completedBeforeRelease = cleanup.IsCompleted;
         specification.ReleaseCleanup();
         await cleanup;
@@ -31,7 +31,7 @@ public class RunningWithAsyncCleanup : Specification
         specification.ObservedWhenDisposed.ShouldBeTrue();
     }
 
-    private sealed class AsyncDisposableSpecification : Specification, IAsyncDisposable
+    private sealed class AsyncDisposableSpecification : Specification
     {
         private readonly TaskCompletionSource release = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private bool observed;
@@ -43,12 +43,12 @@ public class RunningWithAsyncCleanup : Specification
 
         public void ReleaseCleanup() => release.SetResult();
 
-        async ValueTask IAsyncDisposable.DisposeAsync()
+        public override async ValueTask DisposeAsync()
         {
             await release.Task;
             DisposeCount++;
             ObservedWhenDisposed = observed;
-            GC.SuppressFinalize(this);
+            await base.DisposeAsync();
         }
     }
 }

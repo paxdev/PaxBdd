@@ -15,7 +15,6 @@ public class RunningWithAFailingWhen : Specification
     {
         run = specification.InitializeAsync().AsTask();
         await Task.WhenAny(run);
-        await ((IAsyncDisposable)specification).DisposeAsync();
     }
 
     [Then]

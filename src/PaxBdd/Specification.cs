@@ -64,7 +64,7 @@ public abstract class Specification : IAsyncLifetime
         };
     }
 
-    public ValueTask DisposeAsync()
+    public virtual ValueTask DisposeAsync()
     {
         GC.SuppressFinalize(this);
         return ValueTask.CompletedTask;
