@@ -5,6 +5,9 @@ $solution = Join-Path $PSScriptRoot 'PaxBdd.slnx'
 dotnet restore $solution
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+dotnet restore (Join-Path $PSScriptRoot 'samples/PaxBdd.Sample/PaxBdd.Sample.csproj')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
 dotnet format $solution --verify-no-changes --no-restore
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -28,14 +31,13 @@ try {
     Copy-Item (Join-Path $PSScriptRoot 'samples/PaxBdd.Sample/*.cs') $sample
     Copy-Item (Join-Path $PSScriptRoot 'samples/PaxBdd.Sample/*.csproj') $sample
     Copy-Item (Join-Path $PSScriptRoot 'samples/PaxBdd.Sample/nuget.config') $sample
-    $feed = Join-Path $sample 'packages'
-    New-Item $feed -ItemType Directory | Out-Null
-    Copy-Item $package $feed
+    Copy-Item (Join-Path $PSScriptRoot 'Directory.Packages.props') $sample
+    Copy-Item $package $sample
     Push-Location $sample
     try {
-        dotnet restore PaxBdd.Sample.csproj --configfile nuget.config --packages (Join-Path $temporaryDirectory 'cache') --no-http-cache
+        dotnet restore PaxBdd.Sample.csproj --configfile nuget.config --packages (Join-Path $temporaryDirectory 'cache') --no-http-cache -p:UseLocalPaxBddPackage=true
         if ($LASTEXITCODE -ne 0) { throw 'Sample restore failed.' }
-        dotnet run --project PaxBdd.Sample.csproj --configuration Release --no-restore -- -result-xml results.xml
+        dotnet run --project PaxBdd.Sample.csproj --configuration Release --no-restore -p:UseLocalPaxBddPackage=true -- -result-xml results.xml
         if ($LASTEXITCODE -ne 0) { throw 'Sample tests failed.' }
         [xml] $results = Get-Content 'results.xml'
         $assembly = $results.assemblies.assembly
