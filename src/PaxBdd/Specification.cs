@@ -4,12 +4,24 @@ namespace PaxBdd;
 
 public abstract class Specification : IAsyncLifetime
 {
-    public ValueTask InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
-        var methods = GetType().GetMethods();
-        methods.First(method => Attribute.IsDefined(method, typeof(GivenAttribute))).Invoke(this, null);
-        methods.First(method => Attribute.IsDefined(method, typeof(WhenAttribute))).Invoke(this, null);
-        return ValueTask.CompletedTask;
+        await RunStepAsync(typeof(GivenAttribute));
+        await RunStepAsync(typeof(WhenAttribute));
+    }
+
+    private async ValueTask RunStepAsync(Type attributeType)
+    {
+        var method = GetType().GetMethods().First(method => Attribute.IsDefined(method, attributeType));
+        var result = method.Invoke(this, null);
+        if (result is Task task)
+        {
+            await task;
+        }
+        else if (result is ValueTask valueTask)
+        {
+            await valueTask;
+        }
     }
 
     public ValueTask DisposeAsync()
