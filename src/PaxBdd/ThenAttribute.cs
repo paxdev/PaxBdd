@@ -25,7 +25,10 @@ public sealed class ThenAttribute : FactAttribute
                     (char.IsUpper(character) && (char.IsLower(previous) || (char.IsUpper(previous) && followedByLowercase))))
                 {
                     name.Append(' ');
-                    if (char.IsUpper(character) && followedByLowercase)
+                    var startsAcronym = index + 1 < memberName.Length &&
+                        char.IsUpper(memberName[index + 1]) &&
+                        (index + 2 == memberName.Length || !char.IsLower(memberName[index + 2]));
+                    if (char.IsUpper(character) && !startsAcronym)
                     {
                         character = char.ToLowerInvariant(character);
                     }
