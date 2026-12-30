@@ -1,3 +1,4 @@
 namespace PaxBdd;
 
-public class InvalidSpecificationException(string message) : InvalidOperationException(message);
+public sealed class InvalidSpecificationException(Type specificationType, string problem)
+    : InvalidOperationException($"{problem} Specification: {specificationType.Name}.");

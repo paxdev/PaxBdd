@@ -51,7 +51,7 @@ public abstract class Specification : IAsyncLifetime
             .ToArray();
 
         if (methods.Length > 1)
-            throw InvalidSpecification(
+            throw new InvalidSpecificationException(GetType(),
                 $"Multiple [{attributeType.Name.Replace("Attribute", "")}] steps: {string.Join(", ", methods.Select(method => method.Name))}.");
 
         return methods.SingleOrDefault();
@@ -60,23 +60,20 @@ public abstract class Specification : IAsyncLifetime
     private void ValidateStep(MethodInfo method)
     {
         if (!method.IsPublic)
-            throw InvalidSpecification(
+            throw new InvalidSpecificationException(GetType(),
                 $"Step {method.Name} must be {supportedStepSignature}.");
 
         if (method.ReturnType == typeof(void) &&
             method.IsDefined(typeof(AsyncStateMachineAttribute), inherit: false))
-            throw InvalidSpecification(
+            throw new InvalidSpecificationException(GetType(),
                 $"Step {method.Name} is async void; async void is not allowed. Steps must be {supportedStepSignature}.");
 
         if (method.ReturnType != typeof(void) &&
             method.ReturnType != typeof(Task) &&
             method.ReturnType != typeof(ValueTask))
-            throw InvalidSpecification(
+            throw new InvalidSpecificationException(GetType(),
                 $"Step {method.Name} has return type {method.ReturnType}; steps must be {supportedStepSignature}.");
     }
-
-    private InvalidSpecificationException InvalidSpecification(string message) =>
-        new($"{message} Specification: {GetType().Name}.");
 
     private ValueTask RunStepAsync(MethodInfo method)
     {
