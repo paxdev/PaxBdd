@@ -71,7 +71,7 @@ public abstract class Specification : IAsyncLifetime
         if (method.ReturnType != typeof(void) &&
             method.ReturnType != typeof(Task) &&
             method.ReturnType != typeof(ValueTask))
-            throw new InvalidOperationException(
+            throw InvalidSpecification(
                 $"Step {method.Name} has return type {method.ReturnType}; steps must be {supportedStepSignature}.");
     }
 
