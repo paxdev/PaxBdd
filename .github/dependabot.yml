@@ -1,6 +1,3 @@
-version: 2
-
-updates:
   - package-ecosystem: nuget
     directory: /
     schedule:
@@ -9,12 +6,11 @@ updates:
     # Security updates are not delayed.
     cooldown:
       default-days: 7
-    open-pull-requests-limit: 5
-
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 7
+    ignore:
+      # PaxBdd's minimum xUnit version is deliberately old.
+      - dependency-name: xunit.v3.extensibility.core
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
     open-pull-requests-limit: 5
