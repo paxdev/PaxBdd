@@ -8,16 +8,20 @@ namespace PaxBdd;
 public abstract class Specification : IAsyncLifetime
 {
     private const string supportedStepSignature = "public and return void, Task or ValueTask";
+    private static readonly AsyncLocal<int> initializationDepth = new();
 
     public async ValueTask InitializeAsync()
     {
+        var nestedInitialization = initializationDepth.Value > 0;
+        initializationDepth.Value++;
         try
         {
             var givenStep = FindStep(typeof(GivenAttribute));
             var whenStep = FindStep(typeof(WhenAttribute));
             var steps = new[] { givenStep, whenStep }.OfType<MethodInfo>().ToArray();
 
-            WriteSpecificationToOutput(givenStep, whenStep);
+            if (!nestedInitialization)
+                WriteSpecificationToOutput(givenStep, whenStep);
             await RunStepsAsync(steps);
         }
         catch
@@ -33,6 +37,10 @@ public abstract class Specification : IAsyncLifetime
 
             throw;
         }
+        finally
+        {
+            initializationDepth.Value--;
+        }
     }
 
     private async ValueTask RunStepsAsync(MethodInfo[] steps)
@@ -44,17 +52,19 @@ public abstract class Specification : IAsyncLifetime
             await RunStepAsync(step);
     }
 
-    private static void WriteSpecificationToOutput(MethodInfo? givenStep, MethodInfo? whenStep)
+    private void WriteSpecificationToOutput(MethodInfo? givenStep, MethodInfo? whenStep)
     {
-        if (TestContext.Current.TestMethod is not IXunitTestMethod xunitTestMethod)
+        var context = TestContext.Current;
+        if ((context.TestClassInstance is not null && !ReferenceEquals(context.TestClassInstance, this)) ||
+            context.TestMethod is not IXunitTestMethod xunitTestMethod)
             return;
 
         var testMethod = xunitTestMethod.Method;
-        if (testMethod is null)
+        if (testMethod is null || testMethod.DeclaringType != GetType())
             return;
 
         var thenAttribute = testMethod.GetCustomAttribute<ThenAttribute>();
-        var output = TestContext.Current.TestOutputHelper;
+        var output = context.TestOutputHelper;
         if (thenAttribute is null || output is null)
             return;
 
