@@ -9,7 +9,7 @@ PaxBdd is a small BDD-style library on top of xUnit v3. `docs/requirements.md` s
   1. **List.** In the pull request, list the tests you expect to need, one line each, simplest case first.
   2. **Red.** Write only the next test, plus any empty types it needs to compile. Run it and see it fail for the expected reason. Commit.
   3. **Green.** Write just enough code to pass that test, even if it looks too simple. Do not write code for tests still on the list. Run all the tests. Commit.
-  4. **Refactor.** Tidy the code and tests if they need it, with every test still passing. Commit separately.
+  4. **Refactor.** After every green, look for duplication, long methods and unclear names in the code and tests. Fix what you find, with every test still passing, and commit separately. If nothing needs it, the `Green:` message says why.
   5. Repeat from step 2 until the list is done, then ask for review.
 - Start each commit message with `Red:`, `Green:` or `Refactor:`. A `Red:` message says how the test failed. Push the commits as they are; do not squash or reorder them.
 - If a new test passes straight away, say so and why. Keep it only if it protects something the other tests do not.
