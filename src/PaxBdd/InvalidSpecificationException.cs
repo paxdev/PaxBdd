@@ -1,3 +1,3 @@
 namespace PaxBdd;
 
-public class InvalidSpecificationException : InvalidOperationException;
+public class InvalidSpecificationException(string message) : InvalidOperationException(message);

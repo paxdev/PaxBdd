@@ -75,7 +75,7 @@ public abstract class Specification : IAsyncLifetime
                 $"Step {method.Name} has return type {method.ReturnType}; steps must be {supportedStepSignature}.");
     }
 
-    private InvalidOperationException InvalidSpecification(string message) =>
+    private InvalidSpecificationException InvalidSpecification(string message) =>
         new($"{message} Specification: {GetType().Name}.");
 
     private ValueTask RunStepAsync(MethodInfo method)
