@@ -12,7 +12,12 @@ public abstract class Specification : IAsyncLifetime
     {
         try
         {
-            await RunStepsAsync();
+            var givenStep = FindStep(typeof(GivenAttribute));
+            var whenStep = FindStep(typeof(WhenAttribute));
+            var steps = new[] { givenStep, whenStep }.OfType<MethodInfo>().ToArray();
+
+            SpecificationOutput.Write(GetType(), givenStep, whenStep);
+            await RunStepsAsync(steps);
         }
         catch
         {
@@ -29,14 +34,8 @@ public abstract class Specification : IAsyncLifetime
         }
     }
 
-    private async ValueTask RunStepsAsync()
+    private async ValueTask RunStepsAsync(MethodInfo[] steps)
     {
-        var steps = new[]
-        {
-            FindStep(typeof(GivenAttribute)),
-            FindStep(typeof(WhenAttribute))
-        }.OfType<MethodInfo>().ToArray();
-
         foreach (var step in steps)
             ValidateStep(step);
 

@@ -38,6 +38,7 @@ public class PlacingAnOrder : Specification
 | R8 | At most one `[Given]` and one `[When]` per class. Either can be left out. More than one is a clear error that names the duplicates, because order would be ambiguous, and no step runs. |
 | R9 | PascalCase names, no underscores needed. Test names display as words, for example "The order is accepted". |
 | R10 | A specification can clean up synchronously with `IDisposable` or asynchronously by overriding `DisposeAsync`. Cleanup runs once after `[Then]`, is awaited, and still runs if `[Given]` or `[When]` fails. If both a step and cleanup fail, the step's exception is reported and an xUnit warning includes the cleanup exception. |
+| R11 | Each `[Then]` writes its specification to test output as `Given`, `When` and `Then` sentences. A specification of a different type run within another test does not write to that test's output. Running another instance of the same type is not supported. Missing setup steps are omitted, and all sentences are written even if a setup step fails. Step method names are displayed as words with a lower-case first word unless it starts with an acronym; an explicitly set `[Then]` display name is used unchanged. |
 
 ## Conventions
 
