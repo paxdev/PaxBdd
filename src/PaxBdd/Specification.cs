@@ -57,11 +57,11 @@ public abstract class Specification : IAsyncLifetime
         return methods.SingleOrDefault();
     }
 
-    private static void ValidateStep(MethodInfo method)
+    private void ValidateStep(MethodInfo method)
     {
         if (!method.IsPublic)
             throw new InvalidOperationException(
-                $"Step {method.Name} must be {supportedStepSignature}.");
+                $"Step {method.Name} must be {supportedStepSignature}. Specification: {GetType().Name}.");
 
         if (method.ReturnType == typeof(void) &&
             method.IsDefined(typeof(AsyncStateMachineAttribute), inherit: false))
