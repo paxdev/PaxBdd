@@ -66,7 +66,7 @@ public abstract class Specification : IAsyncLifetime
         if (method.ReturnType == typeof(void) &&
             method.IsDefined(typeof(AsyncStateMachineAttribute), inherit: false))
             throw new InvalidOperationException(
-                $"Step {method.Name} is async void; async void is not allowed. Steps must be {supportedStepSignature}.");
+                $"Step {method.Name} is async void; async void is not allowed. Steps must be {supportedStepSignature}. Specification: {GetType().Name}.");
 
         if (method.ReturnType != typeof(void) &&
             method.ReturnType != typeof(Task) &&
