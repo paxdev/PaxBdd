@@ -1,8 +1,13 @@
 name: Release
 
 # Started by hand, from main only. Builds and tests the package once, waits for
-# approval, then stages that package on nuget.org. Staged packages are private.
-# This workflow cannot publish: someone promotes the package on nuget.org.
+# approval, stages that package on nuget.org, then tags the commit. Staged
+# packages are private. This workflow cannot publish: someone promotes the
+# package on nuget.org.
+#
+# The repository variable VERSION sets the version:
+#   0.1.0-alpha  releases 0.1.0-alpha.<run number>
+#   0.1.0        releases exactly 0.1.0
 on:
   workflow_dispatch:
 
@@ -21,9 +26,42 @@ jobs:
     permissions:
       contents: read
     outputs:
+      version: ${{ steps.version.outputs.version }}
+      next: ${{ steps.version.outputs.next }}
       file: ${{ steps.package.outputs.file }}
       sha256: ${{ steps.package.outputs.sha256 }}
     steps:
+      - name: Work out the version
+        id: version
+        shell: pwsh
+        env:
+          CONFIGURED: ${{ vars.VERSION }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $number = '(0|[1-9][0-9]*)'
+          if ($env:CONFIGURED -cnotmatch "\A$number\.$number\.$number(-[a-z]+)?\z") {
+            throw "The repository variable VERSION is '$env:CONFIGURED'. It should look like 0.1.0-alpha or 0.1.0."
+          }
+
+          $version = $env:CONFIGURED
+          $next = ''
+          if ($Matches[4]) {
+            $version += ".$env:GITHUB_RUN_NUMBER"
+          }
+          else {
+            $fix = "$($Matches[1]).$($Matches[2]).$([int] $Matches[3] + 1)-alpha"
+            $feature = "$($Matches[1]).$([int] $Matches[2] + 1).0-alpha"
+            $next = "Set the repository variable VERSION to $fix if only fixes are coming, or $feature for new features or breaking changes: $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/settings/variables/actions"
+          }
+
+          $json = gh api "repos/$env:GITHUB_REPOSITORY/git/matching-refs/tags/v$version"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the existing tags.' }
+          if (($json | ConvertFrom-Json).ref -ccontains "refs/tags/v$version") {
+            throw "$version has already been used, so it cannot be released again. $next"
+          }
+
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "next=$next" >> $env:GITHUB_OUTPUT
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -32,22 +70,27 @@ jobs:
           dotnet-version: 10.0.x
       - name: Build, test and pack
         shell: pwsh
-        run: ./build.ps1
+        env:
+          PACKAGE_VERSION: ${{ steps.version.outputs.version }}
+        run: ./build.ps1 -Version $env:PACKAGE_VERSION
       - name: Record exactly what was built
         id: package
         shell: pwsh
+        env:
+          PACKAGE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           $packages = @(Get-ChildItem artifacts/packages -Filter *.nupkg)
           if ($packages.Count -ne 1) { throw "Expected one package, found $($packages.Count)." }
 
           $file = $packages[0].Name
+          if ($file -cne "PaxBdd.$env:PACKAGE_VERSION.nupkg") { throw "Expected version $env:PACKAGE_VERSION, got $file." }
           $sha256 = (Get-FileHash $packages[0] -Algorithm SHA256).Hash
 
           "file=$file" >> $env:GITHUB_OUTPUT
           "sha256=$sha256" >> $env:GITHUB_OUTPUT
 
           @"
-          ## Package built and tested
+          ## Ready to release $env:PACKAGE_VERSION
 
           | | |
           |---|---|
@@ -118,3 +161,25 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Staging failed: $env:FILE" }
 
           "$env:FILE is staged on nuget.org. It is not public until someone promotes it there." >> $env:GITHUB_STEP_SUMMARY
+
+  # The only job that can write to the repo. It cannot sign in to nuget.org.
+  tag:
+    name: Tag the released commit
+    needs: [build, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the tag
+    steps:
+      - name: Create the tag
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_VERSION: ${{ needs.build.outputs.version }}
+          NEXT: ${{ needs.build.outputs.next }}
+        run: |
+          gh api "repos/$env:GITHUB_REPOSITORY/git/refs" --method POST -f "ref=refs/tags/v$env:PACKAGE_VERSION" -f "sha=$env:GITHUB_SHA" --silent
+          if ($LASTEXITCODE -ne 0) { throw "The package is staged, but tag v$env:PACKAGE_VERSION could not be created." }
+
+          "Tagged $env:GITHUB_SHA as v$env:PACKAGE_VERSION." >> $env:GITHUB_STEP_SUMMARY
+          if ($env:NEXT) { "**Before the next release:** $env:NEXT" >> $env:GITHUB_STEP_SUMMARY }
