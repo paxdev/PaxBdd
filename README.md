@@ -33,3 +33,4 @@ public class IncrementingANumber : Specification
 ```
 
 Each `[Then]` runs as a separate xUnit test, after its `[Given]` and `[When]`.
+Its method name is displayed as words, preserving acronyms and separating numbers. Set `[Then(DisplayName = "your name")]` to use a custom name instead.
