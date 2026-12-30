@@ -16,14 +16,16 @@ public sealed class ThenAttribute : FactAttribute
         for (var index = 0; index < memberName.Length; index++)
         {
             var character = memberName[index];
-            if (index > 0 && char.IsUpper(character))
+            if (index > 0)
             {
                 var previous = memberName[index - 1];
                 var followedByLowercase = index + 1 < memberName.Length && char.IsLower(memberName[index + 1]);
-                if (char.IsLower(previous) || (char.IsUpper(previous) && followedByLowercase))
+                if ((char.IsDigit(character) && char.IsLetter(previous)) ||
+                    (char.IsLetter(character) && char.IsDigit(previous)) ||
+                    (char.IsUpper(character) && (char.IsLower(previous) || (char.IsUpper(previous) && followedByLowercase))))
                 {
                     name.Append(' ');
-                    if (followedByLowercase)
+                    if (char.IsUpper(character) && followedByLowercase)
                     {
                         character = char.ToLowerInvariant(character);
                     }
