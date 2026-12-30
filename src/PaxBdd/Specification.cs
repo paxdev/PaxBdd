@@ -52,7 +52,7 @@ public abstract class Specification : IAsyncLifetime
 
         if (methods.Length > 1)
             throw new InvalidOperationException(
-                $"Multiple [{attributeType.Name.Replace("Attribute", "")}] steps: {string.Join(", ", methods.Select(method => method.Name))}.");
+                $"Multiple [{attributeType.Name.Replace("Attribute", "")}] steps: {string.Join(", ", methods.Select(method => method.Name))}. Specification: {GetType().Name}.");
 
         return methods.SingleOrDefault();
     }
