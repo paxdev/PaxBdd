@@ -14,6 +14,10 @@ public class RunningAnAsyncVoidGiven : Specification
     public void TheSpecificationRuns() => run = specification.InitializeAsync().AsTask();
 
     [Then]
+    public async Task TheErrorNamesTheSpecification() =>
+        (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain(nameof(InvalidGiven));
+
+    [Then]
     public async Task TheErrorNamesTheStepAndAllowedSignatures()
     {
         var message = (await Should.ThrowAsync<InvalidOperationException>(run)).Message;

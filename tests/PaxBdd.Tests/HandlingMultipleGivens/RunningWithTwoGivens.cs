@@ -14,6 +14,10 @@ public class RunningWithTwoGivens : Specification
     public void TheSpecificationRuns() => run = specification.InitializeAsync().AsTask();
 
     [Then]
+    public async Task TheErrorNamesTheSpecification() =>
+        (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain(nameof(DuplicateGivens));
+
+    [Then]
     public async Task TheErrorNamesTheFirstGiven() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain("FirstContext");
 
