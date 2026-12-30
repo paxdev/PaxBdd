@@ -25,6 +25,15 @@ internal static class MethodNameFormatter
         return name.ToString();
     }
 
+    public static string ToSentence(string methodName)
+    {
+        var words = ToWords(methodName);
+        if (StartsAcronym(methodName, 0))
+            return words;
+
+        return char.ToLowerInvariant(words[0]) + words[1..];
+    }
+
     private static bool StartsWord(string name, int index)
     {
         var previous = name[index - 1];

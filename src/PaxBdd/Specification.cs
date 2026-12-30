@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Xunit;
+using Xunit.v3;
 
 namespace PaxBdd;
 
@@ -12,7 +13,12 @@ public abstract class Specification : IAsyncLifetime
     {
         try
         {
-            await RunStepsAsync();
+            var givenStep = FindStep(typeof(GivenAttribute));
+            var whenStep = FindStep(typeof(WhenAttribute));
+            var steps = new[] { givenStep, whenStep }.OfType<MethodInfo>().ToArray();
+
+            WriteSpecificationToOutput(givenStep, whenStep);
+            await RunStepsAsync(steps);
         }
         catch
         {
@@ -29,19 +35,35 @@ public abstract class Specification : IAsyncLifetime
         }
     }
 
-    private async ValueTask RunStepsAsync()
+    private async ValueTask RunStepsAsync(MethodInfo[] steps)
     {
-        var steps = new[]
-        {
-            FindStep(typeof(GivenAttribute)),
-            FindStep(typeof(WhenAttribute))
-        }.OfType<MethodInfo>().ToArray();
-
         foreach (var step in steps)
             ValidateStep(step);
 
         foreach (var step in steps)
             await RunStepAsync(step);
+    }
+
+    private static void WriteSpecificationToOutput(MethodInfo? givenStep, MethodInfo? whenStep)
+    {
+        if (TestContext.Current.TestMethod is not IXunitTestMethod xunitTestMethod)
+            return;
+
+        var testMethod = xunitTestMethod.Method;
+        if (testMethod is null)
+            return;
+
+        var thenAttribute = testMethod.GetCustomAttribute<ThenAttribute>();
+        var output = TestContext.Current.TestOutputHelper;
+        if (thenAttribute is null || output is null)
+            return;
+
+        if (givenStep is not null)
+            output.WriteLine($"Given {MethodNameFormatter.ToSentence(givenStep.Name)}");
+        if (whenStep is not null)
+            output.WriteLine($"When {MethodNameFormatter.ToSentence(whenStep.Name)}");
+
+        output.WriteLine($"Then {MethodNameFormatter.ToSentence(testMethod.Name)}");
     }
 
     private MethodInfo? FindStep(Type attributeType)
