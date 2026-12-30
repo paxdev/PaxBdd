@@ -1,3 +1,8 @@
+param(
+    [ValidateNotNullOrEmpty()]
+    [string] $Version = '0.0.0-dev'
+)
+
 $ErrorActionPreference = 'Stop'
 
 $solution = Join-Path $PSScriptRoot 'PaxBdd.slnx'
@@ -11,16 +16,13 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 dotnet format $solution --verify-no-changes --no-restore
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-dotnet build $solution --configuration Release --no-restore
+dotnet build $solution --configuration Release --no-restore "-p:Version=$Version" -p:IncludeSourceRevisionInInformationalVersion=false
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 dotnet test --solution $solution --configuration Release --no-build --no-restore
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $library = Join-Path $PSScriptRoot 'src/PaxBdd/PaxBdd.csproj'
-$packageVersion = dotnet msbuild $library -getProperty:PackageVersion -property:Configuration=Release
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-if (-not $packageVersion) { throw 'Package version is missing.' }
 $packageVersions = dotnet msbuild $library -getItem:PackageVersion | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $xunitVersions = @(
@@ -31,11 +33,28 @@ if ($xunitVersions.Count -ne 2 -or @($xunitVersions | Where-Object { -not $_ }).
 $temporaryDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString())
 try {
     $packageDirectory = Join-Path $temporaryDirectory 'packages'
-    dotnet pack $library --configuration Release --no-build --no-restore --output $packageDirectory
+    dotnet pack $library --configuration Release --no-build --no-restore --output $packageDirectory "-p:Version=$Version"
     if ($LASTEXITCODE -ne 0) { throw 'Package creation failed.' }
     $packages = @(Get-ChildItem $packageDirectory -Filter '*.nupkg' -File)
     if ($packages.Count -ne 1) { throw 'Expected exactly one package.' }
     $package = $packages[0]
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($package.FullName)
+    try {
+        $manifests = @($archive.Entries | Where-Object { $_.FullName -like '*.nuspec' })
+        if ($manifests.Count -ne 1) { throw 'Expected exactly one package manifest.' }
+        $reader = [System.IO.StreamReader]::new($manifests[0].Open())
+        try {
+            [xml] $manifest = $reader.ReadToEnd()
+        }
+        finally {
+            $reader.Dispose()
+        }
+        $actualVersion = [string] $manifest.package.metadata.version
+        if ($actualVersion -cne $Version) { throw "Expected package version '$Version', got '$actualVersion'." }
+    }
+    finally {
+        $archive.Dispose()
+    }
     $artifacts = Join-Path $PSScriptRoot 'artifacts/packages'
     New-Item $artifacts -ItemType Directory -Force | Out-Null
     Copy-Item $package.FullName $artifacts -Force
@@ -55,10 +74,11 @@ try {
             $settings | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $sample 'global.json')
             Push-Location $sample
             try {
-                $properties = @('-p:UseLocalPaxBddPackage=true', "-p:PaxBddPackageVersion=$packageVersion", "-p:XunitVersion=$xunitVersion", "-p:UseVSTest=$useVSTest")
+                $properties = @('-p:UseLocalPaxBddPackage=true', "-p:PaxBddPackageVersion=$Version", "-p:XunitVersion=$xunitVersion", "-p:UseVSTest=$useVSTest")
                 dotnet restore PaxBdd.Sample.csproj --configfile nuget.config --packages (Join-Path $temporaryDirectory 'cache') --no-http-cache -warnaserror:NU1608 @properties
                 if ($LASTEXITCODE -ne 0) { throw "Sample restore failed for $xunitVersion (VSTest: $useVSTest)." }
                 $assets = Get-Content 'obj/project.assets.json' -Raw | ConvertFrom-Json
+                if (-not $assets.libraries."PaxBdd/$Version") { throw "Sample did not resolve PaxBdd version '$Version'." }
                 $xunitPackage = if ($useVSTest) { 'xunit.v3.mtp-off' } else { 'xunit.v3.core' }
                 if (-not $assets.libraries."$xunitPackage/$xunitVersion" -or -not $assets.libraries."xunit.v3.extensibility.core/$xunitVersion") { throw 'Sample changed xUnit version.' }
                 $testArguments = if ($useVSTest) {

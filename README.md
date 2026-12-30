@@ -34,3 +34,9 @@ public class IncrementingANumber : Specification
 
 Each `[Then]` runs as a separate xUnit test, after its `[Given]` and `[When]`.
 Its method name is displayed as words, preserving acronyms and separating numbers. Set `[Then(DisplayName = "your name")]` to use a custom name instead.
+
+## Build
+
+Run `./build.ps1` in PowerShell 7 to build and test version `0.0.0-dev`.
+Pass `-Version 0.1.0-alpha.10` to build and test a different version.
+The package is written to `artifacts/packages`.
