@@ -14,6 +14,10 @@ public class RunningWithTwoWhens : Specification
     public void TheSpecificationRuns() => run = specification.InitializeAsync().AsTask();
 
     [Then]
+    public async Task TheErrorNamesTheSpecification() =>
+        (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain(nameof(DuplicateWhens));
+
+    [Then]
     public async Task TheErrorNamesTheFirstWhen() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain("FirstAction");
 
