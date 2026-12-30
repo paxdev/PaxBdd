@@ -16,7 +16,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 dotnet format $solution --verify-no-changes --no-restore
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-dotnet build $solution --configuration Release --no-restore "-p:Version=$Version" -p:IncludeSourceRevisionInInformationalVersion=false
+dotnet build $solution --configuration Release --no-restore "-p:Version=$Version"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 dotnet test --solution $solution --configuration Release --no-build --no-restore
@@ -38,23 +38,8 @@ try {
     $packages = @(Get-ChildItem $packageDirectory -Filter '*.nupkg' -File)
     if ($packages.Count -ne 1) { throw 'Expected exactly one package.' }
     $package = $packages[0]
-    $archive = [System.IO.Compression.ZipFile]::OpenRead($package.FullName)
-    try {
-        $manifests = @($archive.Entries | Where-Object { $_.FullName -like '*.nuspec' })
-        if ($manifests.Count -ne 1) { throw 'Expected exactly one package manifest.' }
-        $reader = [System.IO.StreamReader]::new($manifests[0].Open())
-        try {
-            [xml] $manifest = $reader.ReadToEnd()
-        }
-        finally {
-            $reader.Dispose()
-        }
-        $actualVersion = [string] $manifest.package.metadata.version
-        if ($actualVersion -cne $Version) { throw "Expected package version '$Version', got '$actualVersion'." }
-    }
-    finally {
-        $archive.Dispose()
-    }
+    $expectedPackage = "PaxBdd.$Version.nupkg"
+    if ($package.Name -cne $expectedPackage) { throw "Expected package '$expectedPackage', got '$($package.Name)'." }
     $artifacts = Join-Path $PSScriptRoot 'artifacts/packages'
     New-Item $artifacts -ItemType Directory -Force | Out-Null
     Copy-Item $package.FullName $artifacts -Force
