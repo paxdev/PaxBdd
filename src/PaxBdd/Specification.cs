@@ -60,7 +60,7 @@ public abstract class Specification : IAsyncLifetime
             return;
 
         var testMethod = xunitTestMethod.Method;
-        if (testMethod is null || testMethod.DeclaringType != GetType())
+        if (testMethod?.DeclaringType?.IsAssignableFrom(GetType()) != true)
             return;
 
         var thenAttribute = testMethod.GetCustomAttribute<ThenAttribute>();
