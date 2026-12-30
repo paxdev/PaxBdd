@@ -58,12 +58,19 @@ public abstract class Specification : IAsyncLifetime
         if (thenAttribute is null || output is null)
             return;
 
+        var thenName = CustomAttributeData.GetCustomAttributes(testMethod)
+            .Where(attribute => attribute.AttributeType == typeof(ThenAttribute))
+            .SelectMany(attribute => attribute.NamedArguments)
+            .Any(argument => argument.MemberName == nameof(ThenAttribute.DisplayName))
+                ? thenAttribute.DisplayName
+                : MethodNameFormatter.ToSentence(testMethod.Name);
+
         if (givenStep is not null)
             output.WriteLine($"Given {MethodNameFormatter.ToSentence(givenStep.Name)}");
         if (whenStep is not null)
             output.WriteLine($"When {MethodNameFormatter.ToSentence(whenStep.Name)}");
 
-        output.WriteLine($"Then {MethodNameFormatter.ToSentence(testMethod.Name)}");
+        output.WriteLine($"Then {thenName}");
     }
 
     private MethodInfo? FindStep(Type attributeType)
