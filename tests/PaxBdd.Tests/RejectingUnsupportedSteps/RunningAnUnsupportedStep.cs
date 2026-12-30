@@ -14,6 +14,10 @@ public class RunningAnUnsupportedStep : Specification
     public void TheSpecificationRuns() => run = specification.InitializeAsync().AsTask();
 
     [Then]
+    public async Task TheErrorIsAnInvalidSpecificationException() =>
+        (await Should.ThrowAsync<InvalidSpecificationException>(run)).ShouldBeAssignableTo<InvalidOperationException>();
+
+    [Then]
     public async Task TheErrorNamesTheSpecification() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain(nameof(ReturnsAValue));
 
