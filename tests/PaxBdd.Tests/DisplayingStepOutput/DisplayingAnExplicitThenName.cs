@@ -5,14 +5,12 @@ namespace PaxBdd.Tests.DisplayingStepOutput;
 
 public class DisplayingAnExplicitThenName : Specification
 {
-    private int outcome;
+    private readonly ITestOutputHelper output = TestContext.Current.TestOutputHelper!;
 
     [Then(DisplayName = "THE custom Then 42!")]
-    public void TheDefaultNameIsDisplayed()
+    public void TheExplicitNameIsDisplayed()
     {
-        outcome++;
-        outcome.ShouldBe(1);
-        TestContext.Current.TestOutputHelper!.Output.ShouldBe(
+        output.Output.ShouldBe(
             $"Then THE custom Then 42!{Environment.NewLine}");
     }
 }

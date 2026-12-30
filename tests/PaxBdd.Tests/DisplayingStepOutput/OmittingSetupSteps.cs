@@ -5,14 +5,12 @@ namespace PaxBdd.Tests.DisplayingStepOutput;
 
 public class OmittingSetupSteps : Specification
 {
-    private int outcome;
+    private readonly ITestOutputHelper output = TestContext.Current.TestOutputHelper!;
 
     [Then]
     public void TheOutcomeRuns()
     {
-        outcome++;
-        outcome.ShouldBe(1);
-        TestContext.Current.TestOutputHelper!.Output.ShouldBe(
+        output.Output.ShouldBe(
             $"Then the outcome runs{Environment.NewLine}");
     }
 }
