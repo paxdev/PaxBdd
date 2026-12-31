@@ -5,7 +5,7 @@ description: Review a PaxBdd pull request. Use for every code review of this rep
 
 # Reviewing a PaxBdd pull request
 
-Report only problems worth holding up the merge. If there are none, say so. Do not praise, summarise the change or suggest optional polish.
+Report anything that should change before the merge, most important first. Code that is not needed, or was not asked for, counts even when it works. Do not praise or summarise the change. If you find nothing, say so.
 
 For each comment, say what goes wrong and when.
 
