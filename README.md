@@ -28,7 +28,7 @@ public class IncrementingANumber : Specification
     public void TheNumberIsIncremented() => number++;
 
     [Then]
-    public void TheResultIsTwo() => number.ShouldBe(2);
+    public void TheResultShouldBeTwo() => number.ShouldBe(2);
 }
 ```
 
