@@ -19,23 +19,34 @@ PaxBdd is a small BDD-style library on top of xUnit v3. `docs/requirements.md` s
 
 ## Tests
 
+What to test:
+
+- Test PaxBdd's behaviour, not xUnit's. If no change to PaxBdd could make a test fail, do not write it. If an issue asks for one, say so.
+- One logical outcome per `[Then]`. Several assertions are fine when together they describe one thing, such as an exception's type, message and status code. Split it when the assertions check separate behaviours. A `[Then]` only looks; it changes nothing.
+
+How to write them:
+
 - Write tests as PaxBdd specifications, with `[Given]`, `[When]` and `[Then]`. Use a plain `[Fact]` only when a fault in PaxBdd could hide its own failure.
 - To test a specification that should fail, follow `RunningAnUnsupportedStep`: `[When]` starts it and keeps the `Task`, and each `[Then]` checks the error. The failing specification is a private nested class with no `[Then]`, so runners never pick it up.
+
+How to organise them:
+
+- Group files in folders named for what the library is doing, starting with an "-ing" verb, for example `HandlingMultipleGivens`. Namespaces match folders.
 - One class per file by default, with two exceptions:
   - Private nested classes stay with the specification that uses them.
-  - Small, closely related specifications that share a setup may be nested
-    in one abstract base class, as in `BowlingSpecification`. If the file
-    becomes hard to scan, split it.
-- Group files in folders named for what the library is doing, starting with an "-ing" verb, for example `HandlingMultipleGivens`. Namespaces match folders.
-- Name each `[Then]` as a "should" sentence: what you are checking, `Should`,
-  then the verb. For example `TheScoreShouldBeSixteen`,
-  `TheErrorShouldNameTheStep`, `CleanupShouldRunOnce`.
-  - Use the natural verb. Do not reword a sentence to fit `ShouldBe`:
-    not `TheStepShouldBeNamedInTheError`.
-  - For something that should not happen, use `ShouldNot` or `No...Should`:
-    `TheWhenShouldNotRun`, `NoStepsShouldRun`. Do not invent an opposite
-    such as `ShouldBeUnrun`.
-  - Be as specific as the assertion: not `TheErrorShouldBeClear`.
+  - Small, closely related specifications that share a setup may be nested in one abstract base class, as in `BowlingSpecification`. If the file becomes hard to scan, split it.
+
+How to name them:
+
+- Name each `[Then]` as a "should" sentence: what you are checking, `Should`, then the verb. For example `TheScoreShouldBeSixteen`, `TheErrorShouldNameTheStep`, `CleanupShouldRunOnce`.
+- Use the natural verb. Do not reword a sentence to fit `ShouldBe`: not `TheStepShouldBeNamedInTheError`.
+- For something that should not happen, use `ShouldNot` or `No...Should`: `TheWhenShouldNotRun`, `NoStepsShouldRun`. Do not invent an opposite such as `ShouldBeUnrun`.
+- Be as specific as the assertion: not `TheErrorShouldBeClear`.
+
+## Comments
+
+- Do not write comments in C# code. Say it with a name or a test instead. Tool directives, such as a ReSharper suppression, are fine.
+- Write XML documentation on public types and members only where it tells the user something the name does not.
 
 ## Validate
 
