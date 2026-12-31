@@ -14,7 +14,7 @@ public class RunningANonPublicWhen : Specification
     public void TheSpecificationRuns() => run = specification.InitializeAsync().AsTask();
 
     [Then]
-    public async Task TheErrorNamesTheStepAndAllowedSignatures()
+    public async Task TheErrorShouldNameTheStepAndAllowedSignatures()
     {
         var message = (await Should.ThrowAsync<InvalidOperationException>(run)).Message;
         message.ShouldContain("AnAction");
@@ -23,7 +23,7 @@ public class RunningANonPublicWhen : Specification
     }
 
     [Then]
-    public void NoStepsRun() => specification.Steps.ShouldBeEmpty();
+    public void NoStepsShouldRun() => specification.Steps.ShouldBeEmpty();
 
     private sealed class InvalidWhen : Specification
     {

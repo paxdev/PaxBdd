@@ -10,5 +10,5 @@ public class RunningWithoutAWhen : Specification
     public void AContext() => steps += "given";
 
     [Then]
-    public void TheContextRuns() => steps.ShouldBe("given");
+    public void TheContextShouldRun() => steps.ShouldBe("given");
 }

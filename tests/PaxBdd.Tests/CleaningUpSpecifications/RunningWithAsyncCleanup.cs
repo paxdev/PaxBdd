@@ -22,10 +22,10 @@ public class RunningWithAsyncCleanup : Specification
     }
 
     [Then]
-    public void CleanupIsAwaited() => completedBeforeRelease.ShouldBeFalse();
+    public void CleanupShouldBeAwaited() => completedBeforeRelease.ShouldBeFalse();
 
     [Then]
-    public void CleanupRunsOnceAfterTheObservation()
+    public void CleanupShouldRunOnceAfterTheObservation()
     {
         specification.DisposeCount.ShouldBe(1);
         specification.ObservedWhenDisposed.ShouldBeTrue();

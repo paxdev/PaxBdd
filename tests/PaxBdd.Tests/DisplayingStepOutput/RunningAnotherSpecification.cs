@@ -14,13 +14,13 @@ public class RunningAnotherSpecification : Specification
     public async Task ItIsRun() => await specification.InitializeAsync();
 
     [Then]
-    public void OnlyTheRunningTestIsWritten()
+    public void OnlyTheRunningTestShouldBeWritten()
     {
         specification.Steps.ShouldBe("given,when");
         TestContext.Current.TestOutputHelper!.Output.ShouldBe(
             $"Given another specification{Environment.NewLine}" +
             $"When it is run{Environment.NewLine}" +
-            $"Then only the running test is written{Environment.NewLine}");
+            $"Then only the running test should be written{Environment.NewLine}");
     }
 
     private sealed class NestedSpecification : Specification

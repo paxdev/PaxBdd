@@ -18,10 +18,10 @@ public class RunningWithAFailingWhen : Specification
     }
 
     [Then]
-    public void CleanupRunsOnce() => specification.DisposeCount.ShouldBe(1);
+    public void CleanupShouldRunOnce() => specification.DisposeCount.ShouldBe(1);
 
     [Then]
-    public async Task TheOriginalExceptionIsReported() =>
+    public async Task TheOriginalExceptionShouldBeReported() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).ShouldBeSameAs(specification.Error);
 
     private sealed class FailingSpecification : Specification, IDisposable

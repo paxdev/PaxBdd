@@ -16,12 +16,12 @@ public class WritingOutputBeforeRunningSteps : Specification
     public void TheSecondStepRuns() => whenRan = true;
 
     [Then]
-    public void TheWholeSpecificationWasAlreadyWritten()
+    public void TheWholeSpecificationShouldAlreadyBeWritten()
     {
         var expected =
             $"Given the first step starts{Environment.NewLine}" +
             $"When the second step runs{Environment.NewLine}" +
-            $"Then the whole specification was already written{Environment.NewLine}";
+            $"Then the whole specification should already be written{Environment.NewLine}";
 
         whenRan.ShouldBeTrue();
         outputAtStartOfGiven.ShouldBe(expected);

@@ -14,23 +14,23 @@ public class RunningWithTwoGivens : Specification
     public void TheSpecificationRuns() => run = specification.InitializeAsync().AsTask();
 
     [Then]
-    public async Task TheErrorIsAnInvalidSpecificationException() =>
+    public async Task TheErrorShouldBeAnInvalidSpecificationException() =>
         await Should.ThrowAsync<InvalidSpecificationException>(run);
 
     [Then]
-    public async Task TheErrorNamesTheSpecification() =>
+    public async Task TheErrorShouldNameTheSpecification() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain(nameof(DuplicateGivens));
 
     [Then]
-    public async Task TheErrorNamesTheFirstGiven() =>
+    public async Task TheErrorShouldNameTheFirstGiven() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain("FirstContext");
 
     [Then]
-    public async Task TheErrorNamesTheSecondGiven() =>
+    public async Task TheErrorShouldNameTheSecondGiven() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain("SecondContext");
 
     [Then]
-    public void NoStepsRun() => specification.Steps.ShouldBeEmpty();
+    public void NoStepsShouldRun() => specification.Steps.ShouldBeEmpty();
 
     private sealed class DuplicateGivens : Specification
     {

@@ -14,20 +14,20 @@ public class RunningAnUnsupportedStep : Specification
     public void TheSpecificationRuns() => run = specification.InitializeAsync().AsTask();
 
     [Then]
-    public async Task TheErrorIsAnInvalidSpecificationException() =>
+    public async Task TheErrorShouldBeAnInvalidSpecificationException() =>
         (await Should.ThrowAsync<InvalidSpecificationException>(run)).ShouldBeAssignableTo<InvalidOperationException>();
 
     [Then]
-    public async Task TheErrorNamesTheSpecification() =>
+    public async Task TheErrorShouldNameTheSpecification() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain(nameof(ReturnsAValue));
 
     [Then]
-    public async Task TheErrorNamesTheStep() =>
+    public async Task TheErrorShouldNameTheStep() =>
         (await Should.ThrowAsync<InvalidOperationException>(run))
             .Message.ShouldContain("AContext");
 
     [Then]
-    public async Task TheErrorListsTheSupportedReturnTypes() =>
+    public async Task TheErrorShouldListTheSupportedReturnTypes() =>
         (await Should.ThrowAsync<InvalidOperationException>(run))
             .Message.ShouldContain("void, Task or ValueTask");
 

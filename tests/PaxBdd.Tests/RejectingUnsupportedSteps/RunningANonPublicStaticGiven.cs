@@ -18,7 +18,7 @@ public class RunningANonPublicStaticGiven : Specification
     public void TheSpecificationRuns() => run = specification.InitializeAsync().AsTask();
 
     [Then]
-    public async Task TheErrorNamesTheStepAndAllowedSignatures()
+    public async Task TheErrorShouldNameTheStepAndAllowedSignatures()
     {
         var message = (await Should.ThrowAsync<InvalidOperationException>(run)).Message;
         message.ShouldContain("AContext");
@@ -27,7 +27,7 @@ public class RunningANonPublicStaticGiven : Specification
     }
 
     [Then]
-    public void NoStepsRun() => InvalidGiven.Steps.ShouldBeEmpty();
+    public void NoStepsShouldRun() => InvalidGiven.Steps.ShouldBeEmpty();
 
     private sealed class InvalidGiven : Specification
     {

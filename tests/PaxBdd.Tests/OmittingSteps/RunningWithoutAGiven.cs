@@ -10,5 +10,5 @@ public class RunningWithoutAGiven : Specification
     public void AnAction() => steps += "when";
 
     [Then]
-    public void TheActionRuns() => steps.ShouldBe("when");
+    public void TheActionShouldRun() => steps.ShouldBe("when");
 }

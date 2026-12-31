@@ -18,10 +18,10 @@ public class RunningWithSynchronousCleanup : Specification
     }
 
     [Then]
-    public void CleanupRunsOnce() => specification.DisposeCount.ShouldBe(1);
+    public void CleanupShouldRunOnce() => specification.DisposeCount.ShouldBe(1);
 
     [Then]
-    public void CleanupRunsAfterTheObservation() => specification.ObservedWhenDisposed.ShouldBeTrue();
+    public void CleanupShouldRunAfterTheObservation() => specification.ObservedWhenDisposed.ShouldBeTrue();
 
     private sealed class DisposableSpecification : Specification, IDisposable
     {

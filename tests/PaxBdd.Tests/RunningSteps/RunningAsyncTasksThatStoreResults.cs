@@ -14,5 +14,5 @@ public class RunningAsyncTasksThatStoreResults : Specification
     public async Task AnAction() => result = await Task.FromResult(context + 1);
 
     [Then]
-    public void TheResultIsStored() => result.ShouldBe(2);
+    public void TheResultShouldBeStored() => result.ShouldBe(2);
 }

@@ -14,12 +14,12 @@ public class DisplayingTheSpecification : Specification
     public void AnOrderIsPlaced() => steps += ",when";
 
     [Then]
-    public void TheOrderIsAccepted()
+    public void TheOrderShouldBeAccepted()
     {
         steps.ShouldBe("given,when");
         TestContext.Current.TestOutputHelper!.Output.ShouldBe(
             $"Given a service with stock{Environment.NewLine}" +
             $"When an order is placed{Environment.NewLine}" +
-            $"Then the order is accepted{Environment.NewLine}");
+            $"Then the order should be accepted{Environment.NewLine}");
     }
 }
