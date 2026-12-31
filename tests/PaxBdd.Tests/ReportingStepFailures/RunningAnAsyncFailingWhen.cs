@@ -14,7 +14,7 @@ public class RunningAnAsyncFailingWhen : Specification
     public void TheSpecificationRuns() => run = specification.InitializeAsync().AsTask();
 
     [Then]
-    public async Task TheOriginalExceptionIsReported() =>
+    public async Task TheOriginalExceptionShouldBeReported() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).ShouldBeSameAs(specification.Error);
 
     private sealed class FailingWhen : Specification

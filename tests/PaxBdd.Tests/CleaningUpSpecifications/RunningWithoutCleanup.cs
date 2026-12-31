@@ -17,7 +17,7 @@ public class RunningWithoutCleanup : Specification
     }
 
     [Then]
-    public void TheSpecificationRunsNormally() => specification.Ran.ShouldBeTrue();
+    public void TheSpecificationShouldRunNormally() => specification.Ran.ShouldBeTrue();
 
     private sealed class OrdinarySpecification : Specification
     {

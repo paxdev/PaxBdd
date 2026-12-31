@@ -14,7 +14,7 @@ public class RunningAnAsyncVoidWhen : Specification
     public void TheSpecificationRuns() => run = specification.InitializeAsync().AsTask();
 
     [Then]
-    public async Task TheErrorNamesTheStepAndAllowedSignatures()
+    public async Task TheErrorShouldNameTheStepAndAllowedSignatures()
     {
         var message = (await Should.ThrowAsync<InvalidOperationException>(run)).Message;
         message.ShouldContain("AnAction");
@@ -23,11 +23,11 @@ public class RunningAnAsyncVoidWhen : Specification
     }
 
     [Then]
-    public async Task TheErrorSaysAsyncVoidIsNotAllowed() =>
+    public async Task TheErrorShouldSayAsyncVoidIsNotAllowed() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain("async void is not allowed");
 
     [Then]
-    public void NoStepsRun() => specification.Steps.ShouldBeEmpty();
+    public void NoStepsShouldRun() => specification.Steps.ShouldBeEmpty();
 
     private sealed class InvalidWhen : Specification
     {

@@ -14,23 +14,23 @@ public class RunningWithTwoWhens : Specification
     public void TheSpecificationRuns() => run = specification.InitializeAsync().AsTask();
 
     [Then]
-    public async Task TheErrorIsAnInvalidSpecificationException() =>
+    public async Task TheErrorShouldBeAnInvalidSpecificationException() =>
         await Should.ThrowAsync<InvalidSpecificationException>(run);
 
     [Then]
-    public async Task TheErrorNamesTheSpecification() =>
+    public async Task TheErrorShouldNameTheSpecification() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain(nameof(DuplicateWhens));
 
     [Then]
-    public async Task TheErrorNamesTheFirstWhen() =>
+    public async Task TheErrorShouldNameTheFirstWhen() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain("FirstAction");
 
     [Then]
-    public async Task TheErrorNamesTheSecondWhen() =>
+    public async Task TheErrorShouldNameTheSecondWhen() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain("SecondAction");
 
     [Then]
-    public void NoStepsRun() => specification.Steps.ShouldBeEmpty();
+    public void NoStepsShouldRun() => specification.Steps.ShouldBeEmpty();
 
     private sealed class DuplicateWhens : Specification
     {

@@ -19,11 +19,11 @@ public class RunningWithAFailingStepAndSynchronousCleanup : Specification
     }
 
     [Then]
-    public async Task TheOriginalExceptionIsReported() =>
+    public async Task TheOriginalExceptionShouldBeReported() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).ShouldBeSameAs(specification.Error);
 
     [Then]
-    public void TheCleanupExceptionIsReportedAsAWarning()
+    public void TheCleanupExceptionShouldBeReportedAsAWarning()
     {
         var warnings = TestContext.Current.Warnings;
         warnings.ShouldNotBeNull();

@@ -9,10 +9,10 @@ public class DisplayingPascalCaseNames : Specification
     [When]
     public void TheTestNameIsRead() =>
         displayName = ((ThenAttribute)Attribute.GetCustomAttribute(
-            typeof(DisplayingPascalCaseNames).GetMethod(nameof(TheOrderIsAccepted))!,
+            typeof(DisplayingPascalCaseNames).GetMethod(nameof(EachWordShouldBeSeparate))!,
             typeof(ThenAttribute))!).DisplayName;
 
     [Then]
-    public void TheOrderIsAccepted() =>
-        displayName.ShouldBe("The order is accepted");
+    public void EachWordShouldBeSeparate() =>
+        displayName.ShouldBe("Each word should be separate");
 }
