@@ -8,9 +8,9 @@ public class OmittingSetupSteps : Specification
     private readonly ITestOutputHelper output = TestContext.Current.TestOutputHelper!;
 
     [Then]
-    public void TheOutcomeShouldRun()
+    public void OnlyTheThenShouldBeWritten()
     {
         output.Output.ShouldBe(
-            $"Then the outcome should run{Environment.NewLine}");
+            $"Then only the then should be written{Environment.NewLine}");
     }
 }

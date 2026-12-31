@@ -9,10 +9,10 @@ public class DisplayingNumbers : Specification
     [When]
     public void TheTestNameIsRead() =>
         displayName = ((ThenAttribute)Attribute.GetCustomAttribute(
-            typeof(DisplayingNumbers).GetMethod(nameof(TheResultShouldBe404WhenMissing))!,
+            typeof(DisplayingNumbers).GetMethod(nameof(The404ShouldBeASeparateWord))!,
             typeof(ThenAttribute))!).DisplayName;
 
     [Then]
-    public void TheResultShouldBe404WhenMissing() =>
-        displayName.ShouldBe("The result should be 404 when missing");
+    public void The404ShouldBeASeparateWord() =>
+        displayName.ShouldBe("The 404 should be a separate word");
 }

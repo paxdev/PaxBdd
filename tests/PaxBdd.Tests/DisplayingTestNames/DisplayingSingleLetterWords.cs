@@ -9,10 +9,10 @@ public class DisplayingSingleLetterWords : Specification
     [When]
     public void TheTestNameIsRead() =>
         displayName = ((ThenAttribute)Attribute.GetCustomAttribute(
-            typeof(DisplayingSingleLetterWords).GetMethod(nameof(TheResultShouldBeAString))!,
+            typeof(DisplayingSingleLetterWords).GetMethod(nameof(ASingleLetterShouldBeAWord))!,
             typeof(ThenAttribute))!).DisplayName;
 
     [Then]
-    public void TheResultShouldBeAString() =>
-        displayName.ShouldBe("The result should be a string");
+    public void ASingleLetterShouldBeAWord() =>
+        displayName.ShouldBe("A single letter should be a word");
 }

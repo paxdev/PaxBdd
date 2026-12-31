@@ -9,10 +9,10 @@ public class DisplayingAcronyms : Specification
     [When]
     public void TheTestNameIsRead() =>
         displayName = ((ThenAttribute)Attribute.GetCustomAttribute(
-            typeof(DisplayingAcronyms).GetMethod(nameof(TheURLShouldBeValid))!,
+            typeof(DisplayingAcronyms).GetMethod(nameof(TheURLShouldBeDisplayedAsAnAcronym))!,
             typeof(ThenAttribute))!).DisplayName;
 
     [Then]
-    public void TheURLShouldBeValid() =>
-        displayName.ShouldBe("The URL should be valid");
+    public void TheURLShouldBeDisplayedAsAnAcronym() =>
+        displayName.ShouldBe("The URL should be displayed as an acronym");
 }
