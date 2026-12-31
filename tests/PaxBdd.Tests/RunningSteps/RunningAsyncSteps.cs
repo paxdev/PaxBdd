@@ -22,6 +22,6 @@ public class RunningAsyncSteps : Specification
     }
 
     [Then]
-    public void EachStepFinishesBeforeTheNext() =>
+    public void EachStepShouldFinishBeforeTheNext() =>
         steps.ShouldBe("given,when");
 }

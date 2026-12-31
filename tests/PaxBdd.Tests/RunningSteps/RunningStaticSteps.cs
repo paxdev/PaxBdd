@@ -17,7 +17,7 @@ public class RunningStaticSteps : Specification
     public async Task TheSpecificationRuns() => await specification.InitializeAsync();
 
     [Then]
-    public void StaticGivenAndWhenRunInOrder() => StaticSteps.Steps.ShouldBe("given,when");
+    public void StaticGivenAndWhenShouldRunInOrder() => StaticSteps.Steps.ShouldBe("given,when");
 
     private sealed class StaticSteps : Specification
     {

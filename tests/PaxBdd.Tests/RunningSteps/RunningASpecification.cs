@@ -13,6 +13,6 @@ public class RunningASpecification : Specification
     public void AnAction() => steps += "when";
 
     [Then]
-    public void TheStepsRunInOrder() =>
+    public void TheStepsShouldRunInOrder() =>
         steps.ShouldBe("given,when");
 }

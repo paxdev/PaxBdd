@@ -24,7 +24,7 @@ public abstract class BowlingSpecification : Specification
         public void TwentyZerosAreRolled() => RollMany(20, 0);
 
         [Then]
-        public void TheScoreIsZero() => game.Score().ShouldBe(0);
+        public void TheScoreShouldBeZero() => game.Score().ShouldBe(0);
     }
 
     public class AllOnes : BowlingSpecification
@@ -33,7 +33,7 @@ public abstract class BowlingSpecification : Specification
         public void TwentyOnesAreRolled() => RollMany(20, 1);
 
         [Then]
-        public void TheScoreIsTwenty() => game.Score().ShouldBe(20);
+        public void TheScoreShouldBeTwenty() => game.Score().ShouldBe(20);
     }
 
     public class OneSpare : BowlingSpecification
@@ -47,7 +47,7 @@ public abstract class BowlingSpecification : Specification
         }
 
         [Then]
-        public void TheScoreIsSixteen() => game.Score().ShouldBe(16);
+        public void TheScoreShouldBeSixteen() => game.Score().ShouldBe(16);
     }
 
     public class OneStrike : BowlingSpecification
@@ -62,7 +62,7 @@ public abstract class BowlingSpecification : Specification
         }
 
         [Then]
-        public void TheScoreIsTwentyFour() => game.Score().ShouldBe(24);
+        public void TheScoreShouldBeTwentyFour() => game.Score().ShouldBe(24);
     }
 
     public class PerfectGame : BowlingSpecification
@@ -71,6 +71,6 @@ public abstract class BowlingSpecification : Specification
         public void TwelveStrikesAreRolled() => RollMany(12, 10);
 
         [Then]
-        public void TheScoreIsThreeHundred() => game.Score().ShouldBe(300);
+        public void TheScoreShouldBeThreeHundred() => game.Score().ShouldBe(300);
     }
 }

@@ -14,15 +14,15 @@ public class RunningANonPublicGiven : Specification
     public void TheSpecificationRuns() => run = specification.InitializeAsync().AsTask();
 
     [Then]
-    public async Task TheErrorIsAnInvalidSpecificationException() =>
+    public async Task TheErrorShouldBeAnInvalidSpecificationException() =>
         await Should.ThrowAsync<InvalidSpecificationException>(run);
 
     [Then]
-    public async Task TheErrorNamesTheSpecification() =>
+    public async Task TheErrorShouldNameTheSpecification() =>
         (await Should.ThrowAsync<InvalidOperationException>(run)).Message.ShouldContain(nameof(InvalidGiven));
 
     [Then]
-    public async Task TheErrorNamesTheStepAndAllowedSignatures()
+    public async Task TheErrorShouldNameTheStepAndAllowedSignatures()
     {
         var message = (await Should.ThrowAsync<InvalidOperationException>(run)).Message;
         message.ShouldContain("AContext");
@@ -31,7 +31,7 @@ public class RunningANonPublicGiven : Specification
     }
 
     [Then]
-    public void NoStepsRun() => specification.Steps.ShouldBeEmpty();
+    public void NoStepsShouldRun() => specification.Steps.ShouldBeEmpty();
 
     private sealed class InvalidGiven : Specification
     {

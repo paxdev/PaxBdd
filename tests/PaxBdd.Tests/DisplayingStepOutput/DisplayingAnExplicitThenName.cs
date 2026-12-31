@@ -8,7 +8,7 @@ public class DisplayingAnExplicitThenName : Specification
     private readonly ITestOutputHelper output = TestContext.Current.TestOutputHelper!;
 
     [Then(DisplayName = "THE custom Then 42!")]
-    public void TheExplicitNameIsDisplayed()
+    public void TheExplicitNameShouldBeDisplayed()
     {
         output.Output.ShouldBe(
             $"Then THE custom Then 42!{Environment.NewLine}");

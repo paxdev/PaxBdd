@@ -9,10 +9,10 @@ public class DisplayingAnExplicitName : Specification
     [When]
     public void TheTestNameIsRead() =>
         displayName = ((ThenAttribute)Attribute.GetCustomAttribute(
-            typeof(DisplayingAnExplicitName).GetMethod(nameof(TheNameIsUnchanged))!,
+            typeof(DisplayingAnExplicitName).GetMethod(nameof(TheNameShouldBeUnchanged))!,
             typeof(ThenAttribute))!).DisplayName;
 
     [Then(DisplayName = "CUSTOM: Keep This 404!")]
-    public void TheNameIsUnchanged() =>
+    public void TheNameShouldBeUnchanged() =>
         displayName.ShouldBe("CUSTOM: Keep This 404!");
 }
