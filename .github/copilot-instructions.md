@@ -23,6 +23,15 @@ PaxBdd is a small BDD-style library on top of xUnit v3. `docs/requirements.md` s
 - To test a specification that should fail, follow `RunningAnUnsupportedStep`: `[When]` starts it and keeps the `Task`, and each `[Then]` checks the error. The failing specification is a private nested class with no `[Then]`, so runners never pick it up.
 - One class per file. Private nested classes stay with the specification that uses them.
 - Group files in folders named for what the library is doing, starting with an "-ing" verb, for example `HandlingMultipleGivens`. Namespaces match folders.
+- Name each `[Then]` as a "should" sentence: what you are checking, `Should`,
+  then the verb. For example `TheScoreShouldBeSixteen`,
+  `TheErrorShouldNameTheStep`, `CleanupShouldRunOnce`.
+  - Use the natural verb. Do not reword a sentence to fit `ShouldBe`:
+    not `TheStepShouldBeNamedInTheError`.
+  - For something that should not happen, use `ShouldNot` or `No...Should`:
+    `TheWhenShouldNotRun`, `NoStepsShouldRun`. Do not invent an opposite
+    such as `ShouldBeUnrun`.
+  - Be as specific as the assertion: not `TheErrorShouldBeClear`.
 
 ## Validate
 
