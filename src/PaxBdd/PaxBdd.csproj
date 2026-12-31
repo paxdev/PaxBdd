@@ -1,6 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.1.0-alpha.2</Version>
     <Authors>paxdev</Authors>
     <Description>Write BDD-style specifications as ordinary xUnit v3 tests.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
