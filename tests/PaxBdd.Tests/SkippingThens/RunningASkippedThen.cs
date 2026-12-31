@@ -46,8 +46,19 @@ public class RunningASkippedThen : Specification
         skipped.GetProperty("Reason").GetString().ShouldBe("Not ready");
     }
 
+    [Then]
+    public void TheSpecificationIsNotConstructed() =>
+        messages.Any(message => message.GetProperty("$type").GetString() == "test-class-construction-starting")
+            .ShouldBeFalse();
+
     public class SkippedSpecification : Specification
     {
+        [Given]
+        public void AStartingPoint() => throw new InvalidOperationException($"{GetType().Name}: Given ran");
+
+        [When]
+        public void SomethingHappens() => throw new InvalidOperationException($"{GetType().Name}: When ran");
+
         [Then(Skip = "Not ready")]
         public void TheOrderIsAccepted() { }
     }
