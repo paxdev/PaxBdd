@@ -16,6 +16,9 @@
     <PackageReference Include="Shouldly" />
     <PackageReference Include="xunit.v3.core" Condition="'$(UseVSTest)' != 'true'" />
   </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalPaxBddPackage)' != 'true'">
+    <ProjectReference Include="../../src/PaxBdd/PaxBdd.csproj" />
+  </ItemGroup>
   <ItemGroup Condition="'$(UseVSTest)' == 'true'">
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit.v3.mtp-off" />
